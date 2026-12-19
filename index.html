@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bb Viki</title>
+<meta name="description" content="Herkesin okuyabildiği, üyelerin birlikte yazdığı Türkçe viki.">
+<meta property="og:title" content="Bb Viki">
+<meta property="og:description" content="Herkesin okuyabildiği, üyelerin birlikte yazdığı Türkçe viki.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b3f94'/%3E%3Cg fill='%23fff'%3E%3Crect x='9' y='9' width='14' height='14'/%3E%3Crect x='9' y='9' width='14' height='14' transform='rotate(45 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4' fill='%23d1402f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
@@ -139,7 +143,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);co
   <h3>Gezinti</h3>
   <a href="#/">Ana sayfa</a><a href="#/Özel:Tüm sayfalar">Tüm sayfalar</a><a href="#/Özel:Kategoriler">Kategoriler</a><a href="#/Özel:Rastgele">Rastgele madde</a><a href="#/Özel:Son değişiklikler">Son değişiklikler</a><a href="#/Özel:İzleme listesi">İzleme listem</a>
   <h3>Katkı</h3>
-  <a href="#" data-act="yeni">Yeni madde oluştur</a><a href="#/Özel:Dosyalar">Dosyalar ve resimler</a><a href="#/Özel:İstenen sayfalar">İstenen sayfalar</a><a href="#/Özel:Yetim sayfalar">Yetim sayfalar</a><a href="#/Yardım:Biçimlendirme">Yazım yardımı</a><h3>Hesap</h3><a href="#" id="yan-kim" data-act="kim">Giriş yap</a><a href="#/Özel:Yönetim" id="yan-panel" hidden>Yönetim paneli</a>
+  <a href="#" data-act="yeni">Yeni madde oluştur</a><a href="#/Özel:Dosyalar">Dosyalar ve resimler</a><a href="#/Özel:İstenen sayfalar">İstenen sayfalar</a><a href="#/Özel:Yetim sayfalar">Yetim sayfalar</a><a href="#/Yardım:Biçimlendirme">Yazım yardımı</a><h3>Hesap</h3><a href="#" id="yan-kim" data-act="kim">Giriş yap</a><a href="#/Özel:Yönetim" id="yan-panel" hidden>Yönetim paneli</a><a href="#" data-act="paylas">Vikiyi paylaş</a>
   <div id="icindekiler"></div>
  </nav>
  <main id="ic"></main>
@@ -665,7 +669,7 @@ function sekme(ad,on){
   const u=uzay(ad),tart=u==='Tartışma',ana=tart?norm(adsiz(ad)):ad,v=var_(ad),iz=izlenen().includes(ana),yz=!engel(ad);
   const t=(k,y,h)=>`<a class="${on===k?'on':''} ${h[1]||''}" href="${esc(h[0])}">${y}</a>`;
   return`<div class="sek">${t(tart?'':on==='oku'?'oku':'m',u&&!tart?esc(u):'Madde',[url(ana)])}${t(tart?'oku':'',"Tartışma",[url('Tartışma:'+ana),var_('Tartışma:'+ana)?'':'yok'])}<span class="ara2"></span>${t('duzenle',yz||!BEN?(v?'Düzenle':'Oluştur'):'Kaynak',[url(ad,{a:'duzenle'})])}${v?t('gecmis','Geçmiş',[url(ad,{a:'gecmis'})]):''}${BEN?.ad?`<button data-act="izle" data-ad="${esc(ana)}" aria-pressed="${iz}">${iz?'★ İzleniyor':'☆ İzle'}</button>`:''}
-  <details class="alet"><summary>Araçlar ▾</summary><div><a href="${esc(url('Özel:Sayfaya bağlantılar',{s:ad}))}">Sayfaya bağlantılar</a>${v?`${yz?`<button data-act="tasi" data-ad="${esc(ad)}">Adını değiştir</button>`:''}<button data-act="yazdir">Yazdır / PDF</button><button data-act="kopya" data-ad="${esc(ad)}">Viki metnini kopyala</button>${editorMi()&&yz?`<button data-act="koru" data-ad="${esc(ad)}">Korumayı değiştir</button><button class="eksi" data-act="silsayfa" data-ad="${esc(ad)}">Sayfayı sil</button>`:''}`:''}</div></details></div>${v?.koruma?`<p class="mut kck">Korumalı sayfa: yalnızca ${v.koruma==='admin'?'yöneticiler':'editörler'} düzenleyebilir.</p>`:''}`}
+  ${v&&ad===ana?`<button data-act="paylas" data-ad="${esc(ad)}">Paylaş</button>`:''}<details class="alet"><summary>Araçlar ▾</summary><div><a href="${esc(url('Özel:Sayfaya bağlantılar',{s:ad}))}">Sayfaya bağlantılar</a>${v?`${yz?`<button data-act="tasi" data-ad="${esc(ad)}">Adını değiştir</button>`:''}<button data-act="yazdir">Yazdır / PDF</button><button data-act="kopya" data-ad="${esc(ad)}">Viki metnini kopyala</button>${editorMi()&&yz?`<button data-act="koru" data-ad="${esc(ad)}">Korumayı değiştir</button><button class="eksi" data-act="silsayfa" data-ad="${esc(ad)}">Sayfayı sil</button>`:''}`:''}</div></details></div>${v?.koruma?`<p class="mut kck">Korumalı sayfa: yalnızca ${v.koruma==='admin'?'yöneticiler':'editörler'} düzenleyebilir.</p>`:''}`}
 function icindekiler(icd){$('#icindekiler').innerHTML=icd.length>1?'<h3>İçindekiler</h3>'+icd.map(x=>`<a class="l${x.n}" href="#" data-git="${x.id}">${x.y}</a>`).join(''):''}
 const katlar=k=>k.length?`<div class="katlar"><b>Kategoriler:</b> ${k.map(x=>bag(x,adsiz(x))).join('')}</div>`:'';
 
@@ -826,18 +830,33 @@ const EYLEM={
   tema(){const y=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=y;LS.koy('tema',y)},
   kim(){document.body.classList.remove('menu');BEN?location.hash='#/Özel:Hesabım':girisPenceresi()},
   giris(){document.body.classList.remove('menu');girisPenceresi()},kayit(){girisPenceresi('kayit')},
+  async paylas(b,d){document.body.classList.remove('menu');const ad=d.ad||'',ac=location.protocol.startsWith('http'),
+      link=location.origin+location.pathname+(ad?url(ad).replace(/[()'!*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):''),bas=ad?`${ad} – ${ayar().site}`:ayar().site,g=ad&&var_(ad)?bilgi(var_(ad)).giris:'';
+    if(!ac)return sor('Paylaş','<p>Bu sayfa bilgisayarınızdaki dosyadan açılmış, bu yüzden bağlantısı başkalarında çalışmaz. Yayındaki sitenizi açıp oradan paylaşın.</p>');
+    const L=encodeURIComponent(link),T=encodeURIComponent(bas),dis=(h,y)=>`<a class="btn" target="_blank" rel="noopener" href="${h}">${y}</a>`;
+    const bitti=sor(ad?'Maddeyi paylaş':'Vikiyi paylaş',`<p><b>${esc(ad||ayar().site)}</b></p><label>Bağlantı<input class="inp" id="plink" readonly value="${esc(link)}"></label>
+      ${ayar().okuma==='uye'?'<p class="uyari">Viki şu anda yalnızca üyelere açık. Bağlantıyı açanların üye girişi yapması gerekir.</p>':''}
+      <div class="row" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn ana" id="pkop">Bağlantıyı kopyala</button>${navigator.share?'<button type="button" class="btn" id="pcih">Uygulama seç</button>':''}${dis(`https://wa.me/?text=${T}%0A${L}`,'WhatsApp')}${dis(`https://t.me/share/url?url=${L}&text=${T}`,'Telegram')}${dis(`https://twitter.com/intent/tweet?text=${T}&url=${L}`,'X')}${dis(`https://www.facebook.com/sharer/sharer.php?u=${L}`,'Facebook')}${dis(`mailto:?subject=${T}&body=${L}`,'E-posta')}</div>
+      <p id="pdur" class="arti" role="status"></p><div id="pqr"></div>`,'Kapat');
+    $('#dv').hidden=true;$('#plink').onfocus=e=>e.target.select();
+    $('#pkop').onclick=async()=>{const i=$('#plink');i.select();try{await navigator.clipboard.writeText(link)}catch{document.execCommand('copy')}$('#pdur').textContent='Bağlantı kopyalandı.'};
+    if($('#pcih'))$('#pcih').onclick=()=>navigator.share({title:bas,text:g?g.slice(0,160):bas,url:link}).catch(()=>{});
+    try{if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+      const q=qrcode(0,'M');q.addData(link);q.make();if($('#pqr'))$('#pqr').innerHTML=`<img alt="Bağlantının karekodu" src="${q.createDataURL(6,12)}" style="display:block;width:170px;background:#fff;image-rendering:pixelated"><span class="mut kck">Telefon kamerasıyla okutulabilir.</span>`}catch{}
+    return bitti},
   async cikis(){ED?.sakla();ED=null;await A_.signOut(auth);location.hash='#/';tost('Çıkış yapıldı.')},
   async adsec(){if(!auth?.currentUser||BEN?.ad)return;const r=await sor('Kullanıcı adı seçin',`<p>Üyeliğiniz tamamlanmamış. Düzenleme geçmişinde görünecek bir ad seçin.</p><input class="inp" name="ad" required minlength="3" maxlength="30" aria-label="Kullanıcı adı">`,'Kaydet');if(!r)return;await uyeYaz(r.get('ad').trim().replace(/\s+/g,' '));girisKaydi('kayit');tost('Kullanıcı adınız kaydedildi.')},
   async dogrula(){await A_.sendEmailVerification(auth.currentUser);tost('Doğrulama bağlantısı gönderildi.')},
   async dogruladim(){await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return tost('E-posta henüz doğrulanmamış görünüyor.');await auth.currentUser.getIdToken(true);await benIzle(auth.currentUser);git();tost('Yönetici yetkiniz açıldı.')},
   async yonetici(){ // yalnızca arayüzü açar; gerçek yetkiyi Firestore kuralları verir
-    const u=auth.currentUser;KOK=BEN.eposta;if(u.emailVerified){await benIzle(u);try{await F_.getDocs(F_.query(K('girisler'),F_.limit(1)))}catch(x){KOK='';kabuk();git();throw x.code==='permission-denied'?new Hata('Bu hesap, kurallarda yazan ana yönetici değil.'):x}LS.koy('yonetici',KOK);kabuk();git();return tost('Yönetici yetkiniz açıldı.')}
+    const u=auth.currentUser;KOK=BEN.eposta;if(u.emailVerified){await benIzle(u);try{await F_.getDocs(F_.query(K('girisler'),F_.limit(1)))}catch(x){KOK='';kabuk();git();if(x.code!=='permission-denied')throw x;
+      return sor('Yönetici adresi eşleşmiyor',`<p>Giriş yaptığınız adres:<br><b>${esc(u.email)}</b></p><p>Firestore kurallarında bu adres yazmıyor. Vikinin sahibi sizseniz:</p><ol><li>Bu adrese göre hazırlanan kuralları kopyalayın.<br><button type="button" class="btn" data-act="kuralkopya" data-e="${esc(u.email)}" style="margin:6px 0">Kuralları kopyala</button></li><li>Firebase Console’da <b>Firestore Database</b> > <b>Rules</b> sekmesindeki her şeyi silip yapıştırın, <b>Publish</b> deyin.</li><li>Bir dakika bekleyip “Yönetici yetkimi aç” düğmesine yeniden basın.</li></ol><p id="kfh" role="status"></p>`)}LS.koy('yonetici',KOK);kabuk();git();return tost('Yönetici yetkiniz açıldı.')}
     LS.koy('yonetici',KOK);await A_.sendEmailVerification(u);git();tost('E-postanıza doğrulama bağlantısı gönderildi.')},
   async parola(){const r=await sor('Parolayı değiştir','<label>Şimdiki parola<input class="inp" type="password" name="e" required autocomplete="current-password"></label><label>Yeni parola (en az 6 karakter)<input class="inp" type="password" name="y" required minlength="6" autocomplete="new-password"></label>','Değiştir');if(!r)return;const u=auth.currentUser;await A_.reauthenticateWithCredential(u,A_.EmailAuthProvider.credential(u.email,r.get('e')));await A_.updatePassword(u,r.get('y'));tost('Parolanız değişti.')},
   async onbellek(){await DB.temizle();location.reload()},
   yenile(){location.reload()},ayarsil(){LS.sil('firebase');location.reload()},
-  async kuralkopya(){const i=$('#kfe'),e=(i?i.value:KOK).trim().toLowerCase();if(!epostaMi(e)){if(i){i.focus();$('#kfh').textContent='Önce yönetici e-postasını yazın.'}return tost(i?'Önce yönetici e-postasını yazın.':'FIREBASE_AYAR içindeki yonetici alanı boş.')}
-    if(i&&FIREBASE_AYAR.apiKey)LS.koy('yonetici',e);if($('#kfh'))$('#kfh').textContent='';const m=kuralMetni(e);try{await navigator.clipboard.writeText(m);tost('Kurallar kopyalandı. Firestore > Rules sekmesine yapıştırın.')}catch{await sor('Kuralları kopyalayın',`<textarea class="inp" rows="12" readonly onfocus="this.select()">${esc(m)}</textarea>`)}},
+  async kuralkopya(b,d){const i=d.e?null:$('#kfe'),e=(d.e||(i?i.value:KOK)).trim().toLowerCase();if(!epostaMi(e)){if(i){i.focus();$('#kfh').textContent='Önce yönetici e-postasını yazın.'}return tost(i?'Önce yönetici e-postasını yazın.':'FIREBASE_AYAR içindeki yonetici alanı boş.')}
+    if(i&&FIREBASE_AYAR.apiKey)LS.koy('yonetici',e);if($('#kfh'))$('#kfh').textContent='';const m=kuralMetni(e);try{await navigator.clipboard.writeText(m);if(d.e)$('#kfh').innerHTML='<b class="arti">Kurallar kopyalandı.</b>';tost('Kurallar kopyalandı. Firestore > Rules sekmesine yapıştırın.')}catch{await sor('Kuralları kopyalayın',`<textarea class="inp" rows="12" readonly onfocus="this.select()">${esc(m)}</textarea>`)}},
   async yeni(){document.body.classList.remove('menu');const r=await sor('Yeni madde','<label>Başlık<input class="inp" name="ad" required maxlength="200"></label>','Oluştur');if(r)olustur(r.get('ad'))},
   async izle(e,d){const l=[...izlenen()],i=l.indexOf(d.ad);i<0?l.push(d.ad):l.splice(i,1);await F_.updateDoc(R('uyeler',BEN.uid),{izle:l});e.textContent=i<0?'★ İzleniyor':'☆ İzle';e.setAttribute('aria-pressed',i<0)},
   yazdir(e){e.closest('details').open=false;window.print()},
