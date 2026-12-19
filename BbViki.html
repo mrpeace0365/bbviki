@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bb Viki</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b3f94'/%3E%3Cg fill='%23fff'%3E%3Crect x='9' y='9' width='14' height='14'/%3E%3Crect x='9' y='9' width='14' height='14' transform='rotate(45 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4' fill='%23d1402f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* Renkler: İznik çinisi (kobalt, turkuaz, mercan) */
+:root{color-scheme:light;--bg:#fff;--soft:#eef4fa;--ink:#17203a;--mut:#56617d;--line:#cdd8e8;--head:#1b3f94;--link:#1a4fc0;--red:#c2321f;--turq:#0d7f8c;--add:#d8f3e4;--del:#fbdcd6;--mark:#ffe58a;--card:#fff;--fs:17px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1628;--soft:#18223b;--ink:#e6ebf7;--mut:#a3afca;--line:#2f3c5c;--head:#16307a;--link:#8fb4ff;--red:#ff8d7c;--turq:#4cc4cf;--add:#17432f;--del:#572620;--mark:#6b5510;--card:#131c32}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,h5{font-family:Alegreya,Georgia,serif;line-height:1.15;font-weight:700}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+a.yok{color:var(--red)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;color:var(--ink);font-weight:600}
+.btn:hover{background:var(--soft);text-decoration:none}
+.btn.ana{background:var(--head);border-color:var(--head);color:#fff}.btn.ana:hover{filter:brightness(1.15)}
+.btn.sil{color:var(--red);border-color:var(--red)}
+.inp{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mut{color:var(--mut)}small,.kck{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Üst bant */
+header{position:sticky;top:0;z-index:20;background:var(--head);color:#fff}
+header::after{content:"";display:block;height:10px;background:#0d7f8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 10Q10-6 20 10Q30-6 40 10' fill='%23fff'/%3E%3Ccircle cx='10' cy='7' r='2' fill='%23d1402f'/%3E%3Ccircle cx='30' cy='7' r='2' fill='%231b3f94'/%3E%3C/svg%3E")}
+.ust{max-width:1400px;margin:auto;padding:9px 20px;display:flex;gap:14px;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font:700 25px/1 Alegreya,Georgia,serif;white-space:nowrap}.logo:hover{text-decoration:none}
+.ust button.ik{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:6px;background:#ffffff1f;color:#fff;cursor:pointer;flex:none}.ust button.ik:hover{background:#ffffff3d}
+#kim{height:42px;width:auto;padding:0 14px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ara{position:relative;flex:1;max-width:620px;margin:0 auto}
+.ara input{width:100%;height:42px;border:0;border-radius:6px;padding:0 14px;background:var(--bg);color:var(--ink)}
+#oneri{position:absolute;inset:46px 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0004;overflow:hidden}
+#oneri a{display:block;padding:8px 14px;color:var(--ink)}#oneri a span{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oneri a.on,#oneri a:hover{background:var(--soft);text-decoration:none}
+#menu-ac{display:none!important}
+
+/* Yerleşim */
+.gov{max-width:1400px;margin:auto;padding:0 20px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px}
+#yan{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow:auto;padding:20px 4px 30px 0;font-size:15px}
+#yan h3{font-size:17px;margin:18px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}#yan>h3:first-child{margin-top:0}
+#yan a{display:block;padding:4px 0}
+#icindekiler a.l3{padding-left:14px}#icindekiler a.l4,#icindekiler a.l5{padding-left:28px}#icindekiler a.on{color:var(--ink);font-weight:700}
+#ic{padding:22px 0 60px;min-height:80vh}
+footer{border-top:1px solid var(--line);padding:18px 20px 30px;text-align:center;color:var(--mut);font-size:14px}
+
+/* Madde başlığı ve sekmeler */
+.bas{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.bas h1{font-size:clamp(30px,4vw,44px);margin:0;overflow-wrap:anywhere}
+.sek{display:flex;flex-wrap:wrap;gap:0 20px;border-bottom:2px solid var(--line);margin:10px 0 16px;font-weight:600}
+.sek>a,.sek>button{padding:8px 0;margin-bottom:-2px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--link)}
+.sek>a.on{color:var(--ink);border-color:var(--red)}.sek .ara2{flex:1}
+.alet{position:relative}.alet summary{list-style:none;cursor:pointer;padding:8px 0;color:var(--link)}.alet summary::-webkit-details-marker{display:none}
+.alet div{position:absolute;right:0;z-index:9;width:230px;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px #0003;padding:6px}
+.alet div a,.alet div button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:4px;font-weight:400}.alet div a:hover,.alet div button:hover{background:var(--soft);text-decoration:none}
+
+/* Madde metni */
+.mw{font-size:var(--fs);line-height:1.62;overflow-wrap:break-word}.mw::after{content:"";display:block;clear:both}
+.mw p{margin:.55em 0 .9em}.mw h2{font-size:1.6em;border-bottom:1px solid var(--line);padding-bottom:4px;margin:1.3em 0 .5em}.mw h3{font-size:1.3em;margin:1.2em 0 .4em}.mw h4,.mw h5{font-size:1.1em;margin:1em 0 .3em}
+.mw .duz{font:400 14px "Source Sans 3",system-ui,sans-serif;margin-left:12px}
+.mw ul,.mw ol{padding-left:1.6em;margin:.4em 0 .9em}.mw dl{margin:.4em 0}.mw dd{margin-left:1.8em}.mw dt{font-weight:700}
+.mw pre,.kaynak{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font:14px/1.5 Consolas,monospace;white-space:pre-wrap}.mw code{background:var(--soft);padding:1px 5px;border-radius:4px;font:.88em Consolas,monospace}
+.mw mark,mark{background:var(--mark);color:inherit}
+.tb{overflow-x:auto;margin:.8em 0}.mw .tb table,table.lis{border-collapse:collapse;font-size:.94em}.mw .tb td,.mw .tb th{border:1px solid var(--line);padding:6px 12px;text-align:left}.mw .tb th{background:var(--soft);cursor:pointer}.mw caption{font-weight:700;padding:4px;text-align:left}
+.kutu{float:right;clear:right;width:290px;max-width:100%;margin:4px 0 18px 26px;border:1px solid var(--line);background:var(--card);font-size:15px;line-height:1.4}
+.kutu b.t{display:block;background:var(--head);color:#fff;text-align:center;font:700 19px Alegreya,Georgia,serif;padding:8px}
+.kutu img{display:block;width:100%}.kutu .c{display:block;text-align:center;padding:6px 10px;font-size:14px;color:var(--mut)}
+.kutu table{width:100%;border-collapse:collapse}.kutu th,.kutu td{text-align:left;vertical-align:top;padding:6px 10px;border-top:1px solid var(--line)}.kutu th{width:38%}
+.res{display:block;max-width:100%;margin:6px 0 14px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.4}.res img{display:block;width:100%}.res .c{display:block;padding:7px 10px}
+.res.sag{float:right;clear:right;margin-left:22px}.res.sol{float:left;clear:left;margin-right:22px}.res.orta{margin-inline:auto}
+.uyari{display:block;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 0 14px}
+.mw blockquote{margin:1em 1.6em;font:italic 500 1.12em/1.5 Alegreya,Georgia,serif}.mw blockquote cite{display:block;font:15px "Source Sans 3",sans-serif;color:var(--mut)}
+.dip{font-size:.9em}.dip li:target,.vur{background:var(--mark)}sup.ref{line-height:0;font-size:.75em}
+.katlar{border:1px solid var(--line);background:var(--soft);padding:8px 14px;margin-top:26px;clear:both}.katlar a+a::before{content:"·";margin:0 8px;color:var(--mut);display:inline-block}
+.sonuc{border-bottom:1px solid var(--line);padding:12px 0}.sonuc a.b{font:700 21px Alegreya,Georgia,serif}.sonuc p{margin:2px 0}
+.sut{columns:3 220px;column-gap:30px}.sut section{break-inside:avoid;margin-bottom:14px}.sut h3{margin:0 0 4px;color:var(--turq);font-size:22px}.sut a{display:block;padding:2px 0}
+ul.dz{list-style:none;padding:0;margin:0}ul.dz li{padding:8px 0;border-bottom:1px solid var(--line)}
+.arti{color:var(--turq);font-weight:700}.eksi{color:var(--red);font-weight:700}
+#pop{position:absolute;z-index:40;width:340px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 36px #0004;overflow:hidden;pointer-events:none;font-size:15px}#pop img{display:block;width:100%;max-height:150px;object-fit:cover}#pop div{padding:10px 14px}#pop b{font:700 19px Alegreya,serif}
+
+/* Ana sayfa */
+.vit{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--head);color:#fff;border-radius:8px;overflow:hidden;min-height:340px}
+.vit .gor{background:#0d7f8c;min-height:230px}.vit .gor img{width:100%;height:100%;object-fit:cover;display:block;position:relative}.vit .yz{padding:28px 30px;align-self:center}
+.vit h2{font-size:clamp(32px,4vw,50px);margin:2px 0 10px}.vit p{font-size:18px;margin:0 0 18px}.vit a.btn{background:#fff;color:#1b3f94;border:0}
+.izg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:30px 40px;margin-top:30px}.izg h2{margin:0 0 8px;font-size:25px}
+.sel{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:baseline;justify-content:space-between;margin:0 0 18px}.sel h1{margin:0;font-size:clamp(30px,4vw,42px)}
+.etk{display:flex;flex-wrap:wrap;gap:8px}.etk a{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:7px 12px}.etk b{color:var(--mut);font-weight:400}
+
+/* Üyelik ve yönetim */
+.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 20px}.kart{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;color:var(--ink)}.kart b{display:block;font:700 34px/1.1 Alegreya,Georgia,serif}
+table.lis th,table.lis td{border:1px solid var(--line);padding:8px 12px;text-align:left}table.lis th{background:var(--soft)}table.gen{width:100%;font-size:15px}.gen th,.gen td{white-space:nowrap}.gen .inp{width:auto;min-width:130px}
+#af label{display:block;margin:0 0 16px}img[data-f]:not([src]){min-height:90px;background:var(--soft)}textarea.inp{resize:vertical}.uyari p{margin:0 0 10px}.btn:disabled{opacity:.55;cursor:wait}
+
+/* Düzenleyici */
+.arac{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:6px}
+.arac button{min-height:38px;min-width:38px;padding:4px 11px;border:1px solid transparent;border-radius:5px;background:none;cursor:pointer;font-size:15px}.arac button:hover{background:var(--card);border-color:var(--line)}
+.ed{display:grid;grid-template-columns:1fr;gap:0}.ed.cift{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#metin{display:block;width:100%;height:min(62vh,640px);min-height:300px;padding:14px;border:1px solid var(--line);border-radius:0 0 6px 6px;background:var(--card);font:15px/1.6 Consolas,"Courier New",monospace;resize:vertical}
+#on{border:1px solid var(--line);border-left:0;padding:8px 18px;height:min(62vh,640px);overflow:auto;--fs:15.5px}
+#tamam{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:5px 0;align-items:center;font-size:14px}#tamam button{border:1px solid var(--line);background:var(--soft);border-radius:5px;padding:3px 10px;cursor:pointer}
+
+/* Fark */
+table.fark{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:8px 3px;font:14px/1.5 Consolas,monospace}.fark td{vertical-align:top;padding:4px 8px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:4px}.fark td.e{background:var(--del)}.fark td.a{background:var(--add)}.fark td.n{background:none}.fark b{text-decoration:underline;text-underline-offset:3px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}.gal a{display:block;color:var(--ink);overflow-wrap:anywhere}.gal img{width:100%;height:130px;object-fit:contain;background:var(--soft);display:block;margin-bottom:5px}
+
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:22px;width:min(500px,calc(100vw - 28px))}dialog::backdrop{background:#0a1022a6}dialog h2{margin:0 0 12px}dialog label{display:block;margin:10px 0}dialog .row{justify-content:flex-end;margin-top:18px}
+#tost{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#17203a;color:#fff;border:1px solid #ffffff40;padding:11px 18px;border-radius:8px;max-width:90vw}
+#perde{display:none}
+
+@media(max-width:900px){
+ .gov{display:block;padding:0 16px}.ust{padding:8px 12px;gap:8px}#menu-ac{display:grid!important}
+ #yan{position:fixed;inset:0 auto 0 0;width:280px;height:100%;max-height:none;background:var(--bg);z-index:31;padding:20px;transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
+ .menu #yan{transform:none;visibility:visible}#yan a{padding:8px 0}.menu #perde{display:block;position:fixed;inset:0;background:#0a1022a6;z-index:30}
+ .vit{grid-template-columns:1fr}.ed.cift{grid-template-columns:1fr}#on{border-left:1px solid var(--line);margin-top:8px}
+}
+@media(max-width:600px){.logo span,#kim{display:none}.kutu,.res.sag,.res.sol{float:none;width:100%!important;margin:0 0 16px}.bas{align-items:start}.vit .yz{padding:20px}}
+@media print{header,#yan,.sek,footer,.duz,#tost,#pop,.bas button{display:none!important}.gov{display:block;padding:0}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><div class="ust">
+ <button class="ik" id="menu-ac" data-act="menu" aria-label="Menü"><svg width="20" height="20" stroke="currentColor" stroke-width="2.4"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+ <a class="logo" href="#/" aria-label="Ana sayfa"><svg width="36" height="36" viewBox="0 0 32 32"><g fill="#fff"><rect x="7" y="7" width="18" height="18"/><rect x="7" y="7" width="18" height="18" transform="rotate(45 16 16)"/></g><circle cx="16" cy="16" r="7.5" fill="#0d7f8c"/><circle cx="16" cy="16" r="3.6" fill="#d1402f"/></svg><span id="sitead">Bb Viki</span></a>
+ <form class="ara" id="araform" role="search"><input id="q" type="search" autocomplete="off" placeholder="Viki’de ara  ( / )" aria-label="Viki’de ara"><div id="oneri" hidden></div></form>
+ <button class="ik" data-act="tema" aria-label="Koyu / açık tema" title="Koyu / açık tema"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+ <button class="ik" id="kim" data-act="kim" title="Üye hesabı">Giriş yap</button>
+</div></header>
+<div id="perde" data-act="menu"></div>
+<div class="gov">
+ <nav id="yan" aria-label="Gezinti">
+  <h3>Gezinti</h3>
+  <a href="#/">Ana sayfa</a><a href="#/Özel:Tüm sayfalar">Tüm sayfalar</a><a href="#/Özel:Kategoriler">Kategoriler</a><a href="#/Özel:Rastgele">Rastgele madde</a><a href="#/Özel:Son değişiklikler">Son değişiklikler</a><a href="#/Özel:İzleme listesi">İzleme listem</a>
+  <h3>Katkı</h3>
+  <a href="#" data-act="yeni">Yeni madde oluştur</a><a href="#/Özel:Dosyalar">Dosyalar ve resimler</a><a href="#/Özel:İstenen sayfalar">İstenen sayfalar</a><a href="#/Özel:Yetim sayfalar">Yetim sayfalar</a><a href="#/Yardım:Biçimlendirme">Yazım yardımı</a><h3>Hesap</h3><a href="#" id="yan-kim" data-act="kim">Giriş yap</a><a href="#/Özel:Yönetim" id="yan-panel" hidden>Yönetim paneli</a>
+  <div id="icindekiler"></div>
+ </nav>
+ <main id="ic"></main>
+</div>
+<footer id="alt"></footer>
+<div id="pop" hidden></div><div id="tost" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script type="text/plain" id="kurallar">
+rules_version = '2';
+// Bb Viki güvenlik kuralları
+// Firebase Console > Firestore Database > Rules sekmesine yapıştırıp Publish'e basın.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // ---- Kimlik ve yetki ----
+    function girisli() { return request.auth != null; }
+    // Ana yönetici: e-postası doğrulanmış olmalı
+    function kok() {
+      return girisli()
+        && request.auth.token.email == 'YONETICI_EPOSTA'
+        && request.auth.token.email_verified == true;
+    }
+    function uyeVar() { return girisli() && exists(/databases/$(db)/documents/uyeler/$(request.auth.uid)); }
+    function uye() { return get(/databases/$(db)/documents/uyeler/$(request.auth.uid)).data; }
+    function yazar() { return uyeVar() && (kok() || uye().durum == 'aktif'); }
+    function yonetici() { return kok() || (yazar() && uye().rol == 'admin'); }
+    function editor() { return yonetici() || (yazar() && uye().rol == 'editor'); }
+
+    // ---- Genel ayarlar ----
+    function ayarVar() { return exists(/databases/$(db)/documents/ayar/genel); }
+    function ayar() { return get(/databases/$(db)/documents/ayar/genel).data; }
+    function okur() { return !ayarVar() || ayar().okuma != 'uye' || yazar(); }
+
+    function imza(d) {
+      return d.uid == request.auth.uid && d.kim == uye().ad && d.t == request.time
+        && d.ozet is string && d.ozet.size() <= 300 && d.kucuk is bool;
+    }
+
+    // ---- Sayfalar (güncel metin) ----
+    function sayfaSonra(pid) { return getAfter(/databases/$(db)/documents/sayfalar/$(pid)).data; }
+    function adKey(ad) { return 'a:' + ad.replace('/', '|'); }
+    function adBenim(ad, pid) { return getAfter(/databases/$(db)/documents/adlar/$(adKey(ad))).data.pid == pid; }
+    function sayfaSekli(d) {
+      return d.keys().hasOnly(['ad', 'metin', 'surum', 'n', 'koruma', 'silindi', 'silen', 'yok', 'olus', 'g', 't', 'uid', 'kim', 'ozet', 'kucuk'])
+        && d.ad is string && d.ad.size() > 0 && d.ad.size() <= 240
+        && d.metin is string && d.metin.size() <= 400000
+        && d.koruma in ['', 'editor', 'admin']
+        && d.g == request.time;
+    }
+    // Her değişiklik, aynı metni taşıyan yeni bir sürüm kaydıyla birlikte yazılmak zorunda
+    function surumluMu(d, pid) {
+      return getAfter(/databases/$(db)/documents/surumler/$(d.surum)).data.pid == pid
+        && getAfter(/databases/$(db)/documents/surummetin/$(d.surum)).data.pid == pid
+        && getAfter(/databases/$(db)/documents/surummetin/$(d.surum)).data.metin == d.metin;
+    }
+    function duzenleyebilir(koruma) {
+      return yonetici() || (koruma == '' && yazar()) || (koruma == 'editor' && editor());
+    }
+
+    match /sayfalar/{pid} {
+      allow read: if okur();
+      allow create: if sayfaSekli(request.resource.data)
+        && adBenim(request.resource.data.ad, pid)
+        && (yonetici() || (yazar() && imza(request.resource.data)
+          && request.resource.data.koruma == '' && request.resource.data.silindi == null
+          && request.resource.data.yok == false && request.resource.data.n == 1
+          && surumluMu(request.resource.data, pid)));
+      // Düzenleme ve ad değiştirme
+      allow update: if sayfaSekli(request.resource.data)
+        && duzenleyebilir(resource.data.koruma) && imza(request.resource.data)
+        && resource.data.silindi == null && resource.data.yok == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ad', 'metin', 'surum', 'n', 'g', 't', 'uid', 'kim', 'ozet', 'kucuk'])
+        && request.resource.data.surum != resource.data.surum
+        && request.resource.data.n == resource.data.n + 1
+        && surumluMu(request.resource.data, pid)
+        && (request.resource.data.ad == resource.data.ad || adBenim(request.resource.data.ad, pid));
+      // Silme, geri getirme, koruma (editör ve yönetici)
+      allow update: if sayfaSekli(request.resource.data)
+        && editor() && duzenleyebilir(resource.data.koruma) && duzenleyebilir(request.resource.data.koruma)
+        && resource.data.yok == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['koruma', 'silindi', 'silen', 'metin', 'g'])
+        && (request.resource.data.metin == '' ? request.resource.data.silindi != null : request.resource.data.silindi == null)
+        && (request.resource.data.metin == resource.data.metin || request.resource.data.metin == '' || surumluMu(request.resource.data, pid));
+      // Kalıcı silme işareti
+      allow update: if yonetici() && request.resource.data.yok == true && request.resource.data.metin == ''
+        && resource.data.silindi != null && request.resource.data.g == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yok', 'metin', 'g']);
+    }
+
+    // ---- Başlık kilidi: aynı adda iki sayfa olamaz ----
+    function adBosaldi(d) { return sayfaSonra(d.pid).ad != d.ad || sayfaSonra(d.pid).yok == true; }
+    match /adlar/{key} {
+      allow read: if okur();
+      allow create: if yazar() && key == adKey(request.resource.data.ad)
+        && sayfaSonra(request.resource.data.pid).ad == request.resource.data.ad;
+      allow update: if yazar() && key == adKey(request.resource.data.ad) && adBosaldi(resource.data)
+        && sayfaSonra(request.resource.data.pid).ad == request.resource.data.ad;
+      allow delete: if yazar() && adBosaldi(resource.data);
+    }
+
+    // ---- Sürüm geçmişi: yazılır, değiştirilemez ----
+    match /surumler/{sid} {
+      allow read: if okur();
+      allow create: if yonetici() || (yazar() && imza(request.resource.data)
+        && sayfaSonra(request.resource.data.pid).surum == sid);
+      allow delete: if yonetici();
+    }
+    match /surummetin/{sid} {
+      allow get: if okur() && (editor()
+        || get(/databases/$(db)/documents/sayfalar/$(resource.data.pid)).data.silindi == null);
+      allow list: if yonetici();
+      allow create: if request.resource.data.metin.size() <= 400000
+        && (yonetici() || (yazar() && sayfaSonra(request.resource.data.pid).surum == sid));
+      allow delete: if yonetici();
+    }
+
+    // ---- Resimler ----
+    match /dosyalar/{key} {
+      allow read: if okur();
+      allow create: if yazar() && key == 'd:' + request.resource.data.ad.replace('/', '|')
+        && request.resource.data.ad.size() <= 240
+        && request.resource.data.g == request.time && request.resource.data.yok == false
+        && (yonetici() || (request.resource.data.uid == request.auth.uid
+          && request.resource.data.kim == uye().ad && request.resource.data.t == request.time));
+      allow update: if yazar() && (editor() || resource.data.uid == request.auth.uid)
+        && request.resource.data.g == request.time && request.resource.data.yok == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yok', 'g']);
+    }
+    match /dosyaveri/{key} {
+      allow get: if okur();
+      allow list: if yonetici();
+      allow create: if yazar() && request.resource.data.veri is string
+        && request.resource.data.veri.size() <= 1000000
+        && request.resource.data.veri[0:11] == 'data:image/'
+        && getAfter(/databases/$(db)/documents/dosyalar/$(key)).data.yok == false
+        && (yonetici() || getAfter(/databases/$(db)/documents/dosyalar/$(key)).data.uid == request.auth.uid);
+      allow delete: if yazar() && (editor()
+        || get(/databases/$(db)/documents/dosyalar/$(key)).data.uid == request.auth.uid);
+    }
+
+    // ---- Üyeler ----
+    function kullaniciKey(ad) { return 'k:' + ad.replace('İ', 'i').lower().replace('ı', 'i'); }
+    match /uyeler/{uid} {
+      allow get: if girisli() && (request.auth.uid == uid || yonetici());
+      allow list: if yonetici();
+      allow create: if girisli() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ad', 'eposta', 'rol', 'durum', 'kayit', 'sonGiris', 'izle'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() >= 3 && request.resource.data.ad.size() <= 30
+        && request.resource.data.eposta == request.auth.token.email
+        && request.resource.data.rol == 'uye'
+        && request.resource.data.kayit == request.time
+        && request.resource.data.izle is list && request.resource.data.izle.size() == 0
+        && (!ayarVar() || ayar().kayit != false || request.auth.token.email == 'YONETICI_EPOSTA')
+        && request.resource.data.durum == (ayarVar() && ayar().onay == true ? 'bekliyor' : 'aktif')
+        && getAfter(/databases/$(db)/documents/kullaniciadlari/$(kullaniciKey(request.resource.data.ad))).data.uid == uid;
+      // Üye yalnızca izleme listesini ve son giriş zamanını değiştirebilir
+      allow update: if girisli() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['izle', 'sonGiris'])
+        && request.resource.data.izle is list && request.resource.data.izle.size() <= 1000;
+      // Rol ve durum: yönetici. Yönetici yetkisini yalnızca ana yönetici verir veya alır.
+      allow update: if yonetici() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rol', 'durum'])
+        && request.resource.data.rol in ['uye', 'editor', 'admin']
+        && request.resource.data.durum in ['aktif', 'bekliyor', 'engelli']
+        && (kok() || (resource.data.rol != 'admin' && request.resource.data.rol != 'admin'
+          && resource.data.eposta != 'YONETICI_EPOSTA'));
+    }
+    match /kullaniciadlari/{key} {
+      allow get: if true;
+      allow create: if girisli() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid'])
+        && kullaniciKey(getAfter(/databases/$(db)/documents/uyeler/$(request.auth.uid)).data.ad) == key;
+    }
+
+    // ---- Giriş kayıtları: herkes kendi girişini yazar, yalnızca yönetici görür ----
+    match /girisler/{id} {
+      allow create: if girisli() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.eposta == request.auth.token.email
+        && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'ad', 'eposta', 't', 'tur', 'ip', 'yer', 'cihaz'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 30
+        && request.resource.data.tur in ['giris', 'kayit', 'devam']
+        && request.resource.data.ip is string && request.resource.data.ip.size() <= 60
+        && request.resource.data.yer is string && request.resource.data.yer.size() <= 120
+        && request.resource.data.cihaz is string && request.resource.data.cihaz.size() <= 120;
+      allow read, delete: if yonetici();
+    }
+
+    match /ayar/{belge} {
+      allow read: if true;
+      allow write: if yonetici();
+    }
+  }
+}
+</script>
+<script>
+'use strict';
+/* ============================================================
+   FIREBASE AYARI
+   Firebase Console > Proje ayarları > Genel > "Uygulamalarınız" bölümündeki
+   firebaseConfig değerlerini ve yönetici e-postasını buraya yazın.
+   Boş bırakılırsa kurulum ekranı açılır.
+   (Bu değerler gizli değildir; güvenliği Firestore kuralları sağlar.)
+   ============================================================ */
+const FIREBASE_AYAR={
+  apiKey:"AIzaSyDmXIPGfE_dAbiZp2PS6m58d95qfRT_muA",
+  authDomain:"bbviki-38d7f.firebaseapp.com",
+  projectId:"bbviki-38d7f",
+  storageBucket:"bbviki-38d7f.firebasestorage.app",
+  messagingSenderId:"1016064534433",
+  appId:"1:1016064534433:web:83c807c7d3885364924de0",
+  yonetici:""   // isteğe bağlı: ana yöneticinin e-postası (boşsa uygulama içinden tanıtılır)
+};
+const SDK='https://www.gstatic.com/firebasejs/12.15.0/';
+
+/* ============================================================
+   1) VERİ KATMANI
+   Firestore koleksiyonları:
+     sayfalar    güncel metinler            adlar       başlık kilidi (aynı adda iki sayfa olmasın)
+     surumler    geçmiş (metinsiz)          surummetin  geçmişteki metinler
+     dosyalar    resim bilgisi              dosyaveri   resmin kendisi
+     uyeler, kullaniciadlari, girisler, ayar/genel
+   Sayfalar tarayıcıda da önbelleğe alınır; açılışta yalnızca son
+   ziyaretten beri değişenler indirilir, böylece okuma kotası korunur.
+   ============================================================ */
+const DB={
+  d:null,
+  ac(ad){return new Promise((ok,no)=>{const r=indexedDB.open(ad,1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('sayfalar',{keyPath:'pid'});r.result.createObjectStore('dosyalar',{keyPath:'ad'});r.result.createObjectStore('veriler',{keyPath:'ad'})};
+    r.onsuccess=()=>{this.d=r.result;this.d.onversionchange=()=>this.d.close();ok()};r.onerror=()=>no(r.error)})},
+  hepsi(s){return new Promise((ok,no)=>{const r=this.d.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  al(s,k){if(!this.d)return Promise.resolve();return new Promise(ok=>{const r=this.d.transaction(s).objectStore(s).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()})},
+  toplu(s,yaz,sil=[],temizle=false){if(!this.d)return Promise.resolve();
+    return new Promise((ok,no)=>{const t=this.d.transaction(s,'readwrite'),o=t.objectStore(s);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error);
+      if(temizle)o.clear();sil.forEach(k=>o.delete(k));yaz.forEach(v=>o.put(v))}).catch(()=>{})},
+  async temizle(){for(const s of ['sayfalar','dosyalar','veriler'])await this.toplu(s,[],[],true)}
+};
+const LS={al(k,v){try{const x=localStorage.getItem('bbviki.'+k);return x===null?v:JSON.parse(x)}catch{return v}},
+  koy(k,v){try{localStorage.setItem('bbviki.'+k,JSON.stringify(v));return true}catch{return false}},
+  sil(k){try{localStorage.removeItem('bbviki.'+k)}catch{}}};
+
+const S=new Map(), D=new Map();           // ad → sayfa, ad → dosya bilgisi
+const PID=new Map(), DYOK=new Set(), VERI=new Map(), METIN=new Map();
+const $=s=>document.querySelector(s), ic=$('#ic');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const buyuk=s=>s?s[0].toLocaleUpperCase('tr')+s.slice(1):s;
+const duz=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const trsira=(a,b)=>a.localeCompare(b,'tr');
+const UZAY=['Kategori','Şablon','Tartışma','Dosya','Yardım','Özel'];
+function norm(t){
+  t=String(t).replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^:/,'').trim();
+  const m=t.match(/^([^:]+):\s*(.+)$/);
+  if(m){const u=UZAY.find(x=>duz(x)===duz(m[1].trim()));if(u)return u+':'+(u==='Tartışma'?norm(m[2]):buyuk(m[2]))}
+  return buyuk(t)}
+const uzay=t=>{const i=t.indexOf(':');const u=i>0?t.slice(0,i):'';return UZAY.includes(u)?u:''};
+const adsiz=t=>uzay(t)?t.slice(t.indexOf(':')+1):t;
+const gecerli=t=>t&&t.length<=200&&!/[\[\]{}|#<>]/.test(t)&&!/^(Özel|Dosya):/.test(t)&&t!=='Ana Sayfa';
+const url=(t,p)=>'#/'+encodeURIComponent(t).replace(/%20/g,'_').replace(/%3A/g,':')+(p?'?'+new URLSearchParams(p):'');
+const var_=t=>{const p=S.get(t);return p&&!p.silindi?p:null};
+const metin=t=>{const p=var_(t);return p?p.metin:''};
+const tf=new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const tarih=t=>t?tf.format(new Date(t)):'–', gun=t=>new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric'}).format(new Date(t)), saat=t=>new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+const sayi=n=>n.toLocaleString('tr-TR');
+
+/* ---------- Üye ve yetki (asıl denetim Firestore kurallarındadır) ---------- */
+let A_=null,F_=null,auth=null,fs=null;   // SDK modülleri ve nesneleri
+let BEN=null, AYAR={}, HAZIR=false, KOK='';
+const ayar=()=>({site:'Bb Viki',okuma:'herkes',kayit:true,onay:false,...AYAR});
+const kim=()=>BEN?.ad||'Misafir';
+const kokAday=()=>!!(BEN&&KOK&&BEN.eposta===KOK);
+const kokMu=()=>kokAday()&&BEN.dogru;
+const yazarMi=()=>!!(BEN?.ad&&(kokMu()||BEN.durum==='aktif'));
+const yoneticiMi=()=>kokMu()||(yazarMi()&&BEN.rol==='admin');
+const editorMi=()=>yoneticiMi()||(yazarMi()&&BEN.rol==='editor');
+const okurMu=()=>ayar().okuma!=='uye'||yazarMi();
+const ROL={uye:'Üye',editor:'Editör',admin:'Yönetici'}, DURUM={aktif:'Aktif',bekliyor:'Onay bekliyor',engelli:'Engelli'};
+const GIRISB='<button class="btn ana" data-act="giris">Giriş yap</button> <button class="btn" data-act="kayit">Üye ol</button>';
+/* Bu sayfayı düzenlemeye engel olan şeyi HTML olarak döndürür, engel yoksa boş */
+function engel(ad){const p=S.get(ad);
+  if(!BEN)return'<p>Düzenlemek için üye girişi yapmalısınız.</p>'+GIRISB;
+  if(!BEN.ad)return'<p>Önce bir kullanıcı adı seçmelisiniz.</p><button class="btn ana" data-act="adsec">Kullanıcı adı seç</button>';
+  if(BEN.durum==='bekliyor'&&!kokMu())return'Üyeliğiniz yönetici onayı bekliyor. Onaylanınca düzenleme yapabilirsiniz.';
+  if(BEN.durum==='engelli'&&!kokMu())return'Hesabınızın düzenleme yetkisi yönetici tarafından kaldırıldı.';
+  if(p?.silindi)return'Bu sayfa silinmiş.'+(editorMi()?` <button class="btn" data-act="geri" data-ad="${esc(ad)}">Geri getir</button>`:' Bir editör geri getirebilir.');
+  if(p?.koruma==='editor'&&!editorMi())return'Bu sayfa korumalı, yalnızca editörler düzenleyebilir.';
+  if(p?.koruma==='admin'&&!yoneticiMi())return'Bu sayfa korumalı, yalnızca yöneticiler düzenleyebilir.';
+  return''}
+
+class Hata extends Error{constructor(m,k){super(m);this.kod=k}}
+const HATALAR={
+ 'permission-denied':'Bu işlem için yetkiniz yok.','unavailable':'İnternet bağlantısı yok veya Firebase’e ulaşılamıyor.','network-request-failed':'İnternet bağlantısı yok veya Firebase’e ulaşılamıyor.','resource-exhausted':'Firebase’in günlük ücretsiz kotası doldu, yarın yenilenir.','aborted':'Aynı anda başka bir değişiklik yapıldı, yeniden deneyin.',
+ 'invalid-credential':'E-posta veya parola yanlış.','wrong-password':'E-posta veya parola yanlış.','user-not-found':'E-posta veya parola yanlış.','invalid-email':'E-posta adresi geçersiz.','email-already-in-use':'Bu e-posta ile zaten bir üyelik var.','weak-password':'Parola en az 6 karakter olmalı.','password-does-not-meet-requirements':'Parola, projenin parola kurallarını karşılamıyor.','too-many-requests':'Çok fazla deneme yapıldı, biraz sonra yeniden deneyin.','user-disabled':'Bu hesap kapatılmış.',
+ 'operation-not-allowed':'Firebase’de E-posta/Parola girişi açık değil.','configuration-not-found':'Firebase’de Authentication henüz etkin değil.','requires-recent-login':'Güvenlik için çıkış yapıp yeniden girin.'};
+function hata(x){if(x instanceof Hata)return x.message;const k=String(x?.code||'').replace(/^(auth|firestore)\//,'');return HATALAR[k]||(k.startsWith('api-key-not-valid')?'Firebase apiKey değeri geçersiz.':x?.message||'Bilinmeyen hata')}
+
+/* ---------- Firestore kısayolları ---------- */
+const R=(...y)=>F_.doc(fs,...y), K=k=>F_.collection(fs,k), simdi=()=>F_.serverTimestamp();
+const adKey=ad=>'a:'+ad.replaceAll('/','|'), dKey=ad=>'d:'+ad.replaceAll('/','|');
+const kullaniciKey=ad=>'k:'+ad.replace(/İ/g,'i').toLowerCase().replace(/ı/g,'i');
+const ms=t=>t?.toMillis?t.toMillis():typeof t==='number'?t:0;
+const yeniKimlik=k=>F_.doc(K(k)).id;
+
+function uygula(L){ // gelen sayfa kayıtlarını belleğe işle
+  const deg=new Set();
+  for(const p of L){const e=PID.get(p.pid);if(e!==undefined&&S.get(e)?.pid===p.pid){S.delete(e);deg.add(e)}PID.delete(p.pid)}
+  for(const p of L)if(!p.yok){S.set(p.ad,p);PID.set(p.pid,p.ad);deg.add(p.ad)}
+  I=null;return deg}
+function sayfaCoz(d){const v=d.data();return{...v,pid:d.id,t:ms(v.t),g:ms(v.g),olus:ms(v.olus),silindi:ms(v.silindi)}}
+function dosyaCoz(d){const v=d.data();return{...v,t:ms(v.t),g:ms(v.g)}}
+
+let dur=[],okuAnahtar='',YOKLAR=[];
+function dinle(){ // sayfaları ve dosyaları canlı izle
+  const a=okurMu()?'acik':'kapali';if(a===okuAnahtar)return;okuAnahtar=a;dur.forEach(f=>f());dur=[];
+  if(a==='kapali'){S.clear();D.clear();PID.clear();VERI.clear();METIN.clear();YOKLAR=[];I=null;DB.temizle();HAZIR=true;git();return}
+  if(!S.size)HAZIR=false;
+  const enson=l=>Math.max(0,...l.map(x=>x.g||0)), sorgu=(k,g)=>F_.query(K(k),F_.where('g','>',F_.Timestamp.fromMillis(Math.max(0,g-120000))),F_.orderBy('g'));
+  const yanlis=x=>{console.warn(x);if(a!==okuAnahtar)return;
+    if(x.code!=='permission-denied'){okuAnahtar='';HAZIR=true;return tost(hata(x))}
+    // Viki az önce üyelere kapatılmış olabilir; ayar değişikliğinin gelmesini bekle
+    const b=dur;setTimeout(()=>{if(b===dur&&a===okuAnahtar){okuAnahtar='';kuralEkrani()}},3000)};
+  dur.push(F_.onSnapshot(sorgu('sayfalar',enson([...S.values(),...YOKLAR])),sn=>{
+    const L=sn.docChanges().filter(c=>c.type!=='removed').map(c=>sayfaCoz(c.doc)).filter(p=>S.get(PID.get(p.pid))?.g!==p.g);
+    const deg=uygula(L);if(L.length)DB.toplu('sayfalar',L);
+    const ilk=!HAZIR;HAZIR=true;if(ilk)git();else if(deg.size)tazele(deg)},yanlis));
+  dur.push(F_.onSnapshot(sorgu('dosyalar',enson([...D.values()])),sn=>{
+    const L=sn.docChanges().filter(c=>c.type!=='removed').map(c=>dosyaCoz(c.doc)).filter(f=>f.yok?!DYOK.has(f.ad):D.get(f.ad)?.g!==f.g);if(!L.length)return;
+    for(const f of L)if(f.yok){D.delete(f.ad);DYOK.add(f.ad);VERI.delete(f.ad);DB.toplu('veriler',[],[f.ad])}else D.set(f.ad,f);
+    DB.toplu('dosyalar',L);tazele(null)},yanlis))}
+/* Başkasının değişikliği gelince, okunan sayfayı yerinde yenile */
+let tzl;function tazele(deg){clearTimeout(tzl);tzl=setTimeout(()=>{
+  let h=location.hash;try{h=decodeURIComponent(h)}catch{}
+  if(!HAZIR||ED||$('#dlg').open||/^#\/Özel:(Yönetim|Hesab|Ara|Son|Katk|Rastgele)/.test(h)||/[?&](a|s)=/.test(h)||document.activeElement?.closest?.('#ic'))return;
+  if(deg&&simdiki&&!deg.has(simdiki))return;const y=scrollY;git();scrollTo(0,y)},120)}
+
+/* Sayfa kaydı: güncel metin + sürüm kaydı + başlık kilidi tek işlemde yazılır */
+function surumYaz(tx,pid,ad,p,yazi,ozet,kucuk){
+  const sid=yeniKimlik('surumler'),im={uid:BEN.uid,kim:BEN.ad,t:simdi(),ozet:ozet.slice(0,300),kucuk};
+  tx.set(R('surumler',sid),{pid,ad,...im,boy:yazi.length,fark:yazi.length-(p?p.metin.length:0),once:p?p.surum:null});
+  tx.set(R('surummetin',sid),{pid,metin:yazi});
+  if(p)tx.update(R('sayfalar',pid),{ad,metin:yazi,surum:sid,n:p.n+1,g:simdi(),...im});
+  else tx.set(R('sayfalar',pid),{ad,metin:yazi,surum:sid,n:1,koruma:'',silindi:null,yok:false,olus:simdi(),g:simdi(),...im});
+  return{koruma:'',silindi:0,olus:Date.now(),...(p||{}),pid,ad,metin:yazi,surum:sid,n:(p?p.n:0)+1,...im,t:Date.now(),g:0}}
+async function adBul(tx,ad){const a=await tx.get(R('adlar',adKey(ad)));if(!a.exists())return null;const x=await tx.get(R('sayfalar',a.data().pid));return x.exists()?sayfaCoz(x):null}
+async function kaydet(ad,yazi,ozet='',kucuk=false,taban){
+  if(!navigator.onLine)throw new Hata('İnternet bağlantısı yok');
+  const y=await F_.runTransaction(fs,async tx=>{
+    const p=await adBul(tx,ad);if(p?.silindi)throw new Hata('Bu sayfa silinmiş, önce geri getirilmeli');
+    if(taban!==undefined&&(p?p.surum:null)!==taban)throw new Hata('Sayfa bu sırada değişti','cakisma');
+    const m=typeof yazi==='function'?yazi(p?p.metin:''):yazi;
+    if(m.length>400000)throw new Hata('Sayfa çok uzun (en fazla 400.000 karakter). Maddeyi bölmeyi deneyin');
+    const pid=p?p.pid:yeniKimlik('sayfalar'),r=surumYaz(tx,pid,ad,p,m,ozet,kucuk);if(!p)tx.set(R('adlar',adKey(ad)),{pid,ad});return r});
+  uygula([y]);return y}
+async function metinAl(sid){ // eski bir sürümün metni
+  if(METIN.has(sid))return METIN.get(sid);const d=await F_.getDoc(R('surummetin',sid));if(!d.exists())throw new Hata('Bu sürümün metni bulunamadı');METIN.set(sid,d.data().metin);return d.data().metin}
+const surumCoz=d=>({id:d.id,...d.data(),t:ms(d.data().t)});
+async function surumListe(p){const s=await F_.getDocs(F_.query(K('surumler'),F_.where('pid','==',p.pid)));return s.docs.map(surumCoz).sort((a,b)=>a.t-b.t||(b.id===p.surum?-1:a.id===p.surum?1:0))}
+
+/* ---------- Resimler: ekrana gelince indirilir, sonra önbellekten okunur ---------- */
+const gor=f=>VERI.has(f.ad)?`src="${esc(VERI.get(f.ad))}"`:`data-f="${esc(f.ad)}"`;
+const istek=new Map();
+function veriAl(ad){if(VERI.has(ad))return Promise.resolve(VERI.get(ad));if(istek.has(ad))return istek.get(ad);
+  const p=(async()=>{const c=await DB.al('veriler',ad);let v=c?.veri;
+    if(!v){for(let i=0;!fs&&i<40;i++)await new Promise(r=>setTimeout(r,250));if(!fs)throw new Hata('Çevrimdışı');const d=await F_.getDoc(R('dosyaveri',dKey(ad)));v=d.data()?.veri;if(!/^data:image\//.test(v||''))throw new Hata('Resim bulunamadı');DB.toplu('veriler',[{ad,veri:v}])}
+    VERI.set(ad,v);return v})().finally(()=>istek.delete(ad));
+  istek.set(ad,p);return p}
+const goz=new IntersectionObserver(l=>l.forEach(e=>{if(!e.isIntersecting)return;const i=e.target;goz.unobserve(i);veriAl(i.dataset.f).then(v=>i.src=v).catch(()=>i.alt=i.alt||'Resim yüklenemedi')}),{rootMargin:'300px'});
+new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('img[data-f]'))goz.observe(n);n.querySelectorAll('img[data-f]').forEach(i=>goz.observe(i))}}).observe(document.body,{childList:true,subtree:true});
+
+/* ============================================================
+   2) VİKİ METNİ ÇÖZÜMLEYİCİ
+   ============================================================ */
+const maske=s=>s.replace(/<!--[\s\S]*?-->|<(nowiki|pre|code)>[\s\S]*?<\/\1>/gi,m=>m.replace(/[^\n]/g,' '));
+function bolumler(src){ // düzenlenebilir bölümlerin konumları
+  const m=maske(src),r=[];let re=/^(={2,5})[ \t]*(.+?)[ \t]*\1[ \t]*$/gm,x;
+  while(x=re.exec(m))r.push({bas:x.index,duzey:x[1].length,ad:src.slice(x.index,x.index+x[0].length).replace(/^=+\s*|\s*=+\s*$/g,'')});
+  r.forEach((b,i)=>{const n=r.slice(i+1).find(y=>y.duzey<=b.duzey);b.son=n?n.bas:src.length});return r}
+const ONBEL=new WeakMap();
+function bilgi(p){ // bir sayfanın bağlantıları, kategorileri, düz metni
+  const s=p;let b=ONBEL.get(s);if(b)return b;
+  const m=maske(s.metin);b={bag:new Set(),kat:new Map(),dos:new Set(),sab:new Set(),yon:null};
+  const y=m.match(/^\s*#(?:YÖNLENDİR|YÖNLENDIR|REDIRECT)\s*\[\[([^\]|#]+)/i);if(y)b.yon=norm(y[1]);
+  for(const x of m.matchAll(/\[\[([^\[\]|]+)(?:\|([^\[\]|]*))?/g)){let h=x[1].trim();const iki=h[0]===':';h=norm(h.split('#')[0]);if(!h)continue;
+    if(!iki&&uzay(h)==='Kategori')b.kat.set(h,x[2]||'');else if(!iki&&uzay(h)==='Dosya')b.dos.add(adsiz(h));else b.bag.add(h)}
+  for(const x of m.matchAll(/\{\{\s*Ana madde\s*\|([^{}|]+)/gi))b.bag.add(norm(x[1]));
+  for(const x of m.matchAll(/resim\s*=\s*([^|}\n]+)/gi))b.dos.add(buyuk(x[1].trim()));
+  for(const x of m.matchAll(/\{\{\s*([^{}|\n]+)/g))b.sab.add('Şablon:'+buyuk(x[1].trim()));
+  b.giris=sade(s.metin.slice(0,(bolumler(s.metin)[0]||{bas:s.metin.length}).bas)).split(/\n\s*\n/).map(z=>z.trim()).find(z=>z)||'';
+  b.duz=sade(s.metin);ONBEL.set(s,b);return b}
+function sade(s){
+  s=s.replace(/<!--[\s\S]*?-->/g,'').replace(/<ref[^>]*\/>|<ref[^>]*>[\s\S]*?<\/ref>/gi,'');
+  for(let i=0,o;i<9&&o!==s;i++){o=s;s=s.replace(/\{\{[^{}]*\}\}/g,'')}
+  return s.replace(/^\{\|.*$|^\|\}.*$|^\|-.*$/gm,'').replace(/^[|!]\+?\s*/gm,'').replace(/\|\||!!/g,' · ')
+   .replace(/\[\[(?:Dosya|Kategori):[^\]]*\]\]/gi,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/\[https?:\S+\s*([^\]]*)\]/g,'$1')
+   .replace(/'{2,5}/g,'').replace(/^=+\s*(.*?)\s*=+\s*$/gm,'$1').replace(/<\/?[a-z][^>]*>/gi,'').replace(/^[*#:;]+\s*/gm,'').replace(/^-{4,}$/gm,'')}
+
+const A='\uE000',B='\uE001',C='\uE003',E='\uE004',P='\uE002';
+function cevir(src,ad,{duzenle=false}={}){
+  const st=[],refs=[],refAd=new Map(),kat=new Set(),icd=[];let kaynakcaVar=false,bno=0;
+  const sak=h=>A+(st.push(h)-1)+B, blk=h=>'\n'+C+(st.push(h)-1)+E+'\n';
+  src=src.replace(/[\uE000-\uE004]/g,'').replace(/\r/g,'');
+  const hazirla=s=>s.replace(/<!--[\s\S]*?-->/g,'')
+    .replace(/<(nowiki|pre|code)>([\s\S]*?)<\/\1>/gi,(m,t,x)=>(t=t.toLowerCase())==='pre'?blk(`<pre>${esc(x.replace(/^\n/,''))}</pre>`):sak(t==='code'?`<code>${esc(x)}</code>`:esc(x)))
+    .replace(/<ref(?:\s+name\s*=\s*"?([^">\/]+?)"?)?\s*(?:\/>|>([\s\S]*?)<\/ref>)/gi,(m,n,x)=>{
+      let r=n&&refAd.get(n);if(!r){r={x:'',k:0};refs.push(r);if(n)refAd.set(n,r)}if(x)r.x=x;r.k++;const i=refs.indexOf(r)+1;
+      return sak(`<sup class="ref" id="ra${i}-${r.k}"><a href="#" data-git="rn${i}">[${i}]</a></sup>`)});
+  const bol=s=>s.replace(/\[\[[^\]]*\]\]/g,m=>m.replace(/\|/g,P)).split('|').map(x=>x.replaceAll(P,'|').trim());
+  function genislet(s,der=0){
+    for(let i=0;i<400&&/\{\{[^{}]+\}\}/.test(s);i++)s=s.replace(/\{\{([^{}]+)\}\}/,(m,g)=>sablon(bol(g),der));return s}
+  function sablon([n,...a],der){
+    const k=duz(n),tum=a.join('|');
+    if(k==='bilgi kutusu'){const r=[];let t=ad,res='',alt='';
+      for(const x of a){const i=x.indexOf('=');if(i<0)continue;const an=x.slice(0,i).trim(),d=x.slice(i+1).trim(),q=duz(an);
+        if(q==='baslik')t=d||t;else if(q==='resim')res=d;else if(q==='altyazi')alt=d;else if(d)r.push([an,d])}
+      const f=D.get(buyuk(res.replace(/^Dosya:/i,'').trim()));
+      return blk(`<aside class="kutu"><b class="t">${satir(t)}</b>${f?`<a href="${esc(url('Dosya:'+f.ad))}"><img ${gor(f)} alt="${esc(sade(alt))}"></a>`:''}${alt?`<span class="c">${satir(alt)}</span>`:''}<table>${r.map(([x,y])=>`<tr><th>${satir(x)}</th><td>${y.split('\n').map(satir).join('<br>')}</td></tr>`).join('')}</table></aside>`)}
+    if(k==='kaynakca'){if(kaynakcaVar)return'';kaynakcaVar=true;return blk('\uE002KAYNAKCA\uE002')}
+    if(k==='taslak')return blk(`<span class="uyari">Bu madde bir <b>taslaktır</b>. <a href="${esc(url(ad,{a:'duzenle'}))}">Geliştirerek</a> katkıda bulunabilirsiniz.</span>`);
+    if(k==='ana madde')return blk(`<p><i>Ana madde: ${a.map(x=>satir(`[[${x}]]`)).join(', ')}</i></p>`);
+    if(k==='not'||k==='uyari')return blk(`<span class="uyari">${satir(tum)}</span>`);
+    if(k==='alinti')return blk(`<blockquote>${satir(a[0]||'')}${a[1]?`<cite>${satir(a[1])}</cite>`:''}</blockquote>`);
+    if(k==='sayfaadi')return sak(esc(ad));
+    const s='Şablon:'+buyuk(n);
+    if(!var_(s))return sak(`<a class="yok" href="${esc(url(s,{a:'duzenle'}))}">${esc(s)}</a>`);
+    if(der>7)return sak('<b class="eksi">Şablon döngüsü</b>');
+    const pr={};let j=1;a.forEach(x=>{const i=x.indexOf('=');if(i>0)pr[x.slice(0,i).trim()]=x.slice(i+1).trim();else pr[j++]=x});
+    let g=metin(s).replace(/\{\{\{([^{}|]+)(?:\|([^{}]*))?\}\}\}/g,(m,q,v)=>pr[q.trim()]??v??'').replace(/\[\[Kategori:[^\]]*\]\]/gi,'').replace(/^(={2,5})\s*(.+?)\s*\1\s*$/gm,"'''$2'''");
+    return genislet(hazirla(g),der+1)}
+
+  function baglanti(g){ // g: kaçışlanmış [[...]] içeriği
+    const p=g.split('|');let h=p[0].replace(/&amp;/g,'&').replace(/&quot;/g,'"').trim();const iki=h[0]===':';
+    const [hd,...bl]=h.split('#');const t=hd?norm(hd):ad,u=uzay(t);
+    if(!iki&&u==='Kategori'){kat.add(t);return''}
+    if(!iki&&u==='Dosya'){const f=D.get(adsiz(t));let yer='',w=260,alt='';
+      for(const x of p.slice(1)){const y=x.trim(),z=duz(y);if(z==='sag'||z==='right')yer='sag';else if(z==='sol'||z==='left')yer='sol';else if(z==='orta'||z==='center')yer='orta';else if(z==='kucuk'||z==='thumb')yer=yer||'sag';else if(/^\d+px$/.test(z))w=Math.min(1200,parseInt(z));else alt=y}
+      if(!f)return sak(`<a class="yok" href="#/Özel:Dosyalar">${esc(t)}</a>`);
+      return sak(`<span class="res ${yer}" style="width:${w}px"><a href="${esc(url(t))}"><img ${gor(f)} alt="${alt.replace(/<[^>]*>|[\uE000-\uE004]\d*/g,'').replace(/'{2,}/g,'')}"></a>${alt?`<span class="c">${bicim(alt)}</span>`:''}</span>`)}
+    const yazi=p.length>1?p.slice(1).join('|'):esc(h.replace(/^:/,'')),vr=u==='Özel'||t==='Ana Sayfa'||(u==='Dosya'?D.has(adsiz(t)):var_(t));
+    return sak(`<a ${vr?`data-on="${esc(t)}"`:'class="yok" title="Bu sayfa henüz yok"'} href="${esc(vr?url(t,bl.length?{b:bl.join('#')}:0):url(t,{a:'duzenle'}))}">${bicim(yazi)}</a>`)}
+  const bicim=s=>s.replace(/'''''(.+?)'''''/g,'<b><i>$1</i></b>').replace(/'''(.+?)'''/g,'<b>$1</b>').replace(/''(.+?)''/g,'<i>$1</i>');
+  function satir(s){
+    s=esc(s).replace(/\[(https?:\/\/[^\s\]]+)(?:\s+([^\]]+))?\]/g,(m,u,y)=>sak(`<a href="${u}" target="_blank" rel="noopener noreferrer">${y?bicim(y):u}&nbsp;↗</a>`));
+    for(let i=0;i<4;i++)s=s.replace(/\[\[([^\[\]]+)\]\]([a-zçğıöşü]*)/g,(m,g,ek)=>!ek?baglanti(g):/^(Kategori|Dosya):/i.test(g)?baglanti(g)+ek:baglanti((g.includes('|')?g:g+'|'+g)+ek));
+    s=s.replace(/https?:\/\/[^\s<\uE000-\uE004]+[^\s<.,;:!?)\uE000-\uE004]/g,u=>sak(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`));
+    s=s.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
+    for(let i=0;i<3;i++)s=s.replace(/&lt;(b|i|u|s|sub|sup|small|mark|kbd)&gt;((?:(?!&lt;\1&gt;).)*?)&lt;\/\1&gt;/gi,(m,t,x)=>`<${t=t.toLowerCase()}>${x}</${t}>`);
+    return bicim(s)}
+
+  function liste(L){ // iç içe * # : ;
+    const kur=(a,d)=>{let h='',i=0;while(i<a.length){const c=a[i][0][d],et=c==='*'?'ul':c==='#'?'ol':'dl';h+=`<${et}>`;
+      while(i<a.length&&(a[i][0][d]===c||(et==='dl'&&':;'.includes(a[i][0][d])))){const o=a[i++],alt=[];const e2=et==='dl'?(o[0][d]===';'?'dt':'dd'):'li';
+        let y='';if(o[0].length===d+1)y=satir(o[1]);else alt.push(o);
+        while(i<a.length&&a[i][0].length>d+1&&a[i][0][d]===c)alt.push(a[i++]);
+        h+=`<${e2}>${y}${alt.length?kur(alt,d+1):''}</${e2}>`}
+      h+=`</${et}>`}return h};
+    return kur(L,0)}
+  function tablo(L){let cap='',rows=[[]];
+    for(const l of L){if(/^\|\+/.test(l))cap=l.slice(2);else if(/^\|-/.test(l)){if(rows.at(-1).length)rows.push([])}
+      else if(l[0]==='!')l.slice(1).split('!!').forEach(x=>rows.at(-1).push(['th',x]));
+      else if(l[0]==='|')l.slice(1).split('||').forEach(x=>rows.at(-1).push(['td',x]));
+      else if(rows.at(-1).length)rows.at(-1).at(-1)[1]+='\n'+l}
+    return `<div class="tb"><table>${cap?`<caption>${satir(cap.trim())}</caption>`:''}${rows.filter(r=>r.length).map(r=>`<tr>${r.map(([t,x])=>`<${t}>${x.trim().split('\n').map(satir).join('<br>')}</${t}>`).join('')}</tr>`).join('')}</table></div>`}
+  function bloklar(s){const L=s.split('\n');let h='',p=[],m;const bit=()=>{if(p.length){const x=satir(p.join(' ')).trim();if(x)h+=`<p>${x}</p>`;p=[]}};
+    for(let i=0;i<L.length;i++){const l=L[i].trimEnd();
+      if(!l.trim()){bit();continue}
+      if(/^\uE003\d+\uE004$/.test(l.trim())){bit();h+=l.trim();continue}
+      if(m=l.match(/^(={2,5})\s*(.+?)\s*\1$/)){bit();const n=m[1].length,y=satir(m[2]),id='b'+bno;icd.push({id,n,y,ham:m[2]});
+        h+=`<h${n} id="${id}">${y}${duzenle?`<a class="duz" href="${esc(url(ad,{a:'duzenle',bolum:bno}))}">düzenle</a>`:''}</h${n}>`;bno++;continue}
+      if(/^-{4,}$/.test(l)){bit();h+='<hr>';continue}
+      if(/^\{\|/.test(l)){bit();const T=[];while(++i<L.length&&!/^\s*\|\}/.test(L[i]))T.push(L[i].trim());h+=tablo(T);continue}
+      if(/^[*#:;]/.test(l)){bit();const T=[];for(;i<L.length&&(m=L[i].match(/^([*#:;]+)\s*(.*)$/));i++)T.push([m[1],m[2]]);i--;h+=liste(T);continue}
+      p.push(l)}
+    bit();return h}
+  let h=bloklar(genislet(hazirla(src)));
+  const dip=()=>{let o='';for(let i=0;i<refs.length;i++)o+=`<li id="rn${i+1}">${Array.from({length:refs[i].k},(_,k)=>`<a href="#" data-git="ra${i+1}-${k+1}" aria-label="Metne dön">↑</a>`).join(' ')} ${refs[i].x?satir(genislet(hazirla(refs[i].x))):'<span class="eksi">Tanımsız kaynak</span>'}</li>`;return o?`<ol class="dip">${o}</ol>`:''};
+  const dh=dip();if(refs.length&&!kaynakcaVar)h+='<h2>Kaynakça</h2>'+dh;
+  const ac=x=>x.replace(/[\uE000\uE003](\d+)[\uE001\uE004]/g,(m,i)=>st[+i]);
+  for(let i=0;i<30&&/[\uE000\uE003]/.test(h);i++)h=ac(h);
+  h=h.replace('\uE002KAYNAKCA\uE002',()=>dh);for(let i=0;i<30&&/[\uE000\uE003]/.test(h);i++)h=ac(h);
+  icd.forEach(x=>{for(let i=0;i<9&&/[\uE000\uE003]/.test(x.y);i++)x.y=ac(x.y);x.y=x.y.replace(/<sup class="ref"[\s\S]*?<\/sup>/g,'').replace(/<[^>]*>/g,'')});
+  return{h,icd,kat:[...kat]}}
+
+/* Tüm viki dizini */
+let I=null;
+function dizin(){if(I)return I;const kat=new Map(),geri=new Map(),dos=new Map(),ekle=(m,k,v)=>{m.has(k)?m.get(k).push(v):m.set(k,[v])};
+  for(const p of S.values()){if(p.silindi)continue;const b=bilgi(p);b.kat.forEach((s,k)=>ekle(kat,k,p.ad));b.bag.forEach(k=>ekle(geri,k,p.ad));b.sab.forEach(k=>ekle(geri,k,p.ad));b.dos.forEach(k=>ekle(dos,k,p.ad))}
+  return I={kat,geri,dos}}
+const tumu=()=>[...S.values()].filter(p=>!p.silindi);
+const maddeler=()=>tumu().filter(p=>!uzay(p.ad)&&!bilgi(p).yon);
+function ara(q,n=999){const f=duz(q.trim());if(!f)return[];const ks=f.split(/\s+/),r=[];
+  for(const p of tumu()){const a=duz(p.ad),b=bilgi(p),d=a===f?100:a.startsWith(f)?60:a.includes(f)?40:0;b.ara??=duz(b.duz);
+    if(d||ks.every(k=>a.includes(k)||b.ara.includes(k)))r.push({p,d:d+(uzay(p.ad)?-30:0)+ks.reduce((t,k)=>t+(a.includes(k)?8:0)+Math.min(5,b.ara.split(k).length-1),0)})}
+  return r.sort((x,y)=>y.d-x.d||trsira(x.p.ad,y.p.ad)).slice(0,n)}
+function kesit(p,q){const b=bilgi(p),ks=duz(q).split(/\s+/).filter(Boolean),kel=b.duz.split(/\s+/),i=Math.max(0,kel.findIndex(w=>ks.some(k=>duz(w).includes(k))));
+  return (i>8?'… ':'')+kel.slice(Math.max(0,i-8),i+26).map(w=>ks.some(k=>duz(w).includes(k))?`<mark>${esc(w)}</mark>`:esc(w)).join(' ')+' …'}
+
+/* ============================================================
+   3) FARK (iki sürümün karşılaştırması)
+   ============================================================ */
+function lcs(a,b){let s=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;let e=0;while(e<a.length-s&&e<b.length-s&&a[a.length-1-e]===b[b.length-1-e])e++;
+  const x=a.slice(s,a.length-e),y=b.slice(s,b.length-e),r=a.slice(0,s).map(v=>['=',v]);
+  if(x.length*y.length>4e6){x.forEach(v=>r.push(['-',v]));y.forEach(v=>r.push(['+',v]))}
+  else{const w=y.length+1,t=new Uint32Array((x.length+1)*w);for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)t[i*w+j]=x[i]===y[j]?t[(i+1)*w+j+1]+1:Math.max(t[(i+1)*w+j],t[i*w+j+1]);
+    let i=0,j=0;while(i<x.length||j<y.length){if(i<x.length&&j<y.length&&x[i]===y[j]){r.push(['=',x[i]]);i++;j++}else if(i<x.length&&(j>=y.length||t[(i+1)*w+j]>=t[i*w+j+1]))r.push(['-',x[i++]]);else r.push(['+',y[j++]])}}
+  if(e)a.slice(a.length-e).forEach(v=>r.push(['=',v]));return r}
+function fark(a,b){if(a===b)return'<p>İki sürüm arasında fark yok.</p>';
+  const r=lcs(a.split('\n'),b.split('\n')),o=[];let i=0;
+  while(i<r.length){if(r[i][0]==='='){const yakin=r.slice(Math.max(0,i-1),i+2).some(x=>x[0]!=='=');if(yakin)o.push(`<tr><td class="n">${esc(r[i][1])}</td><td class="n">${esc(r[i][1])}</td></tr>`);i++;continue}
+    const e=[],k=[];while(i<r.length&&r[i][0]!=='='){(r[i][0]==='-'?e:k).push(r[i][1]);i++}
+    for(let j=0;j<Math.max(e.length,k.length);j++){let x=e[j],y=k[j],hx=esc(x),hy=esc(y);
+      if(x!==undefined&&y!==undefined){const w=lcs(x.split(/(\s+)/),y.split(/(\s+)/));const c=t=>w.filter(v=>v[0]==='='||v[0]===t).map(v=>v[0]===t&&v[1].trim()?`<b>${esc(v[1])}</b>`:esc(v[1])).join('');hx=c('-');hy=c('+')}
+      o.push(`<tr><td class="${x===undefined?'n':'e'}">${hx}</td><td class="${y===undefined?'n':'a'}">${hy}</td></tr>`)}}
+  return`<table class="fark">${o.join('')}</table>`}
+
+/* ============================================================
+   4) SAYFA GÖRÜNÜMLERİ
+   ============================================================ */
+let ED=null,simdiki='';
+const dy=n=>`<span class="${n<0?'eksi':'arti'}">${n>0?'+':''}${sayi(n)}</span>`;
+const bag=(t,y)=>`<a ${var_(t)||uzay(t)==='Özel'?`data-on="${esc(t)}"`:'class="yok"'} href="${esc(var_(t)||uzay(t)==='Özel'?url(t):url(t,{a:'duzenle'}))}">${esc(y||t)}</a>`;
+const baslik=(h,ek='')=>`<div class="bas"><h1>${h}</h1>${ek}</div>`;
+function sekme(ad,on){
+  const u=uzay(ad),tart=u==='Tartışma',ana=tart?norm(adsiz(ad)):ad,v=var_(ad),iz=izlenen().includes(ana),yz=!engel(ad);
+  const t=(k,y,h)=>`<a class="${on===k?'on':''} ${h[1]||''}" href="${esc(h[0])}">${y}</a>`;
+  return`<div class="sek">${t(tart?'':on==='oku'?'oku':'m',u&&!tart?esc(u):'Madde',[url(ana)])}${t(tart?'oku':'',"Tartışma",[url('Tartışma:'+ana),var_('Tartışma:'+ana)?'':'yok'])}<span class="ara2"></span>${t('duzenle',yz||!BEN?(v?'Düzenle':'Oluştur'):'Kaynak',[url(ad,{a:'duzenle'})])}${v?t('gecmis','Geçmiş',[url(ad,{a:'gecmis'})]):''}${BEN?.ad?`<button data-act="izle" data-ad="${esc(ana)}" aria-pressed="${iz}">${iz?'★ İzleniyor':'☆ İzle'}</button>`:''}
+  <details class="alet"><summary>Araçlar ▾</summary><div><a href="${esc(url('Özel:Sayfaya bağlantılar',{s:ad}))}">Sayfaya bağlantılar</a>${v?`${yz?`<button data-act="tasi" data-ad="${esc(ad)}">Adını değiştir</button>`:''}<button data-act="yazdir">Yazdır / PDF</button><button data-act="kopya" data-ad="${esc(ad)}">Viki metnini kopyala</button>${editorMi()&&yz?`<button data-act="koru" data-ad="${esc(ad)}">Korumayı değiştir</button><button class="eksi" data-act="silsayfa" data-ad="${esc(ad)}">Sayfayı sil</button>`:''}`:''}</div></details></div>${v?.koruma?`<p class="mut kck">Korumalı sayfa: yalnızca ${v.koruma==='admin'?'yöneticiler':'editörler'} düzenleyebilir.</p>`:''}`}
+function icindekiler(icd){$('#icindekiler').innerHTML=icd.length>1?'<h3>İçindekiler</h3>'+icd.map(x=>`<a class="l${x.n}" href="#" data-git="${x.id}">${x.y}</a>`).join(''):''}
+const katlar=k=>k.length?`<div class="katlar"><b>Kategoriler:</b> ${k.map(x=>bag(x,adsiz(x))).join('')}</div>`:'';
+
+function oku(ad,o){
+  let p=var_(ad),from='';
+  if(o.get('s')&&p)return eskiSurum(ad,o.get('s'));
+  if(p&&bilgi(p).yon&&!o.get('yonsuz')){const h=bilgi(p).yon;if(var_(h)&&!bilgi(var_(h)).yon){from=ad;ad=h;p=var_(h)}}
+  simdiki=ad;const u=uzay(ad);
+  if(!p){const sl=S.get(ad);ic.innerHTML=baslik(esc(ad))+sekme(ad,'oku')+(u==='Kategori'?katIc(ad):'')+`<p>${u==='Tartışma'?'Bu sayfada henüz tartışma yok.':u==='Kategori'?'Bu kategorinin açıklama metni yok.':sl?.silindi?'Bu sayfa silinmiş.':'Bu adda bir sayfa henüz yok.'}</p><div class="row">${u==='Tartışma'?`<button class="btn ana" data-act="konu" data-ad="${esc(ad)}">Yeni konu aç</button>`:`${sl?.silindi?'':`<a class="btn ana" href="${esc(url(ad,{a:'duzenle'}))}">Sayfayı oluştur</a>`}<a class="btn" href="${esc(url('Özel:Ara',{q:adsiz(ad)}))}">Benzerlerini ara</a>`}${sl?.silindi&&editorMi()?`<button class="btn" data-act="geri" data-ad="${esc(ad)}">Silinen sayfayı geri getir</button>`:''}</div>`;return}
+  const r=cevir(p.metin,ad,{duzenle:u!=='Şablon'&&!engel(ad)});
+  ic.innerHTML=baslik(esc(ad),u==='Tartışma'?`<button class="btn" data-act="konu" data-ad="${esc(ad)}">Yeni konu</button>`:'')+sekme(ad,'oku')
+   +(from?`<p class="mut kck">(<a href="${esc(url(from,{yonsuz:1}))}">${esc(from)}</a> sayfasından yönlendirildi)</p>`:'')
+   +(u==='Şablon'?`<p>Bu bir şablondur. Sayfalarda <code>{{${esc(adsiz(ad))}}}</code> yazarak kullanılır.</p><pre class="kaynak">${esc(p.metin)}</pre>`:bilgi(p).yon?`<p>Yönlendirme → ${bag(bilgi(p).yon)}</p>`:`<article class="mw">${r.h||'<p class="mut">Bu sayfa boş.</p>'}</article>`)
+   +(u==='Kategori'?katIc(ad):'')+katlar(r.kat)
+   +`<p class="mut kck">Son değişiklik: ${tarih(p.t)}, ${kul(p.uid,p.kim)}</p>`;
+  if(u!=='Şablon')icindekiler(r.icd);
+  const b=o.get('b');if(b){const x=r.icd.find(y=>duz(y.ham)===duz(b.replace(/_/g,' ')));if(x){document.getElementById(x.id)?.scrollIntoView();return true}}}
+function harfli(l,goster=x=>x){const g=new Map();[...l].sort((a,b)=>trsira(goster(a),goster(b))).forEach(x=>{const h=goster(x)[0].toLocaleUpperCase('tr');g.has(h)?g.get(h).push(x):g.set(h,[x])});
+  return`<div class="sut">${[...g].map(([h,a])=>`<section><h3>${esc(h)}</h3>${a.map(x=>bag(x,goster(x))).join('')}</section>`).join('')}</div>`}
+function katIc(ad){const l=dizin().kat.get(ad)||[],a=l.filter(x=>uzay(x)==='Kategori'),m=l.filter(x=>uzay(x)!=='Kategori');
+  return(a.length?`<h2>Alt kategoriler</h2>${harfli(a,adsiz)}`:'')+`<h2>Bu kategorideki sayfalar (${m.length})</h2>${m.length?harfli(m):'<p class="mut">Bu kategoride henüz sayfa yok.</p>'}`}
+
+async function eskiSurum(ad,sid){const p=var_(ad),n=YON,b=baslik(esc(ad))+sekme(ad,'gecmis');ic.innerHTML=b+'<p class="mut">Yükleniyor…</p>';
+  try{const d=await F_.getDoc(R('surumler',sid)),v=d.data();if(!v||v.pid!==p.pid)throw new Hata('Bu sürüm bulunamadı');const m=await metinAl(sid);if(n!==YON)return;
+    ic.innerHTML=b+`<div class="uyari">Bu sayfanın <b>${tarih(ms(v.t))}</b> tarihli, ${kul(v.uid,v.kim)} tarafından kaydedilen eski sürümünü görüyorsunuz. <a href="${esc(url(ad))}">Güncel sürüm</a></div>`+(uzay(ad)==='Şablon'?`<pre class="kaynak">${esc(m)}</pre>`:`<article class="mw">${cevir(m,ad).h}</article>`)}catch(x){if(n===YON)ic.innerHTML=b+`<p class="eksi">${esc(hata(x))}</p>`}}
+async function gecmis(ad){const p=var_(ad),n=YON;if(!p)return oku(ad,new URLSearchParams);const b=baslik(esc(ad)+': geçmiş')+sekme(ad,'gecmis');ic.innerHTML=b+'<p class="mut">Yükleniyor…</p>';
+  let L;try{L=await surumListe(p)}catch(x){if(n===YON)ic.innerHTML=b+`<p class="eksi">${esc(hata(x))}</p>`;return}if(n!==YON)return;const yz=!engel(ad);
+  ic.innerHTML=b+`<form id="gf"><p class="row"><button class="btn">Seçilen sürümleri karşılaştır</button><span class="mut">${L.length} sürüm</span></p><ul class="dz">${L.map((s,i)=>{const o=L[i-1];return`<li><input type="radio" name="e" value="${esc(s.id)}" aria-label="Eski sürüm" ${i===Math.max(0,L.length-2)?'checked':''}> <input type="radio" name="y" value="${esc(s.id)}" aria-label="Yeni sürüm" ${i===L.length-1?'checked':''}> <a href="${esc(url(ad,{s:s.id}))}">${tarih(s.t)}</a> · <b>${kul(s.uid,s.kim)}</b> · ${dy(s.fark)}${s.kucuk?' · <b title="Küçük değişiklik">k</b>':''} ${s.ozet?`<i>(${esc(s.ozet)})</i>`:''} ${o?`· <a href="${esc(url(ad,{a:'fark',e:o.id,y:s.id}))}">fark</a>`:''}${yz&&i<L.length-1?` · <a href="#" data-act="dondur" data-ad="${esc(ad)}" data-id="${esc(s.id)}" data-t="${s.t}">bu sürüme döndür</a>`:''}</li>`}).reverse().join('')}</ul></form>`;
+  $('#gf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);location.hash=url(ad,{a:'fark',e:f.get('e'),y:f.get('y')})}}
+async function farkSayfa(ad,o){const p=var_(ad),n=YON;if(!p)return oku(ad,new URLSearchParams);const bs=baslik(esc(ad)+': fark')+sekme(ad,'gecmis');ic.innerHTML=bs+'<p class="mut">Yükleniyor…</p>';
+  try{const al=async id=>{const d=await F_.getDoc(R('surumler',id||'-'));if(!d.exists()||d.data().pid!==p.pid)throw new Hata('Bu sürüm bulunamadı');return{...surumCoz(d),metin:await metinAl(id)}};
+    let [a,b]=await Promise.all([al(o.get('e')),al(o.get('y'))]);if(n!==YON)return;if(a.t>b.t)[a,b]=[b,a];const k=s=>`<td class="n"><a href="${esc(url(ad,{s:s.id}))}">${tarih(s.t)}</a><br><b>${kul(s.uid,s.kim)}</b>${s.ozet?`<br><i>${esc(s.ozet)}</i>`:''}</td>`;
+    ic.innerHTML=bs+`<table class="fark" style="font-family:inherit"><tr>${k(a)}${k(b)}</tr></table>`+fark(a.metin,b.metin)}catch(x){if(n===YON)ic.innerHTML=bs+`<p class="eksi">${esc(hata(x))}</p>`}}
+
+/* ---------- Ana sayfa ---------- */
+function anasayfa(){
+  const m=maddeler(),uy=m.filter(p=>bilgi(p).giris.length>80).sort((a,b)=>trsira(a.ad,b.ad)),d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  const sec=ayar().secme,g=(sec&&var_(norm(sec)))||uy[n%(uy.length||1)],r=g&&[...bilgi(g).dos].map(x=>D.get(x)).find(Boolean),k=[...dizin().kat].sort((a,b)=>b[1].length-a[1].length).slice(0,14);
+  const ozet=g?bilgi(g).giris:'';
+  ic.innerHTML=`<div class="sel"><h1>${esc(ayar().site)}</h1><span class="mut">${sayi(m.length)} madde, ${sayi(D.size)} dosya, ${sayi(tumu().reduce((t,p)=>t+p.n,0))} sürüm</span></div>
+  ${ayar().duyuru?`<div class="uyari"><b>Duyuru:</b> ${esc(ayar().duyuru)}</div>`:''}
+  ${!tumu().length?`<div class="uyari"><p>Viki henüz boş.${yoneticiMi()?' Örnek maddeleri yükleyebilir veya ilk maddenizi yazabilirsiniz.':' İlk maddeyi siz yazabilirsiniz.'}</p>${yoneticiMi()?'<button class="btn ana" data-act="ornek">Örnek içeriği yükle</button>':BEN?kokAday()?'<a class="btn ana" href="#/Özel:Hesabım">E-postanızı doğrulayın</a>':'':GIRISB}</div>`:''}
+  ${g?`<section class="vit"><div class="gor">${r?`<img ${gor(r)} alt="">`:`<svg width="100%" height="100%" aria-hidden="true"><defs><pattern id="cini" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="#0d7f8c"/><g fill="#fff"><rect x="25" y="25" width="40" height="40"/><rect x="25" y="25" width="40" height="40" transform="rotate(45 45 45)"/></g><circle cx="45" cy="45" r="15" fill="#1b3f94"/><circle cx="45" cy="45" r="6" fill="#d1402f"/><g fill="#1b3f94"><circle r="13"/><circle cx="90" r="13"/><circle cy="90" r="13"/><circle cx="90" cy="90" r="13"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#cini)"/></svg>`}</div><div class="yz"><span>Günün maddesi</span><h2>${esc(g.ad)}</h2><p>${esc(ozet.length>300?ozet.slice(0,300).replace(/\s\S*$/,'')+' …':ozet)}</p><a class="btn" href="${esc(url(g.ad))}">Maddeyi oku</a></div></section>`:''}
+  <div class="izg"><section><h2>Yeni madde oluştur</h2><form id="yf" class="row"><input class="inp" id="yad" style="flex:1 1 170px" placeholder="Madde başlığı" aria-label="Madde başlığı" required maxlength="200"><button class="btn ana">Oluştur</button></form><p class="mut">Nasıl yazılacağını bilmiyorsanız ${bag('Yardım:Biçimlendirme','yazım yardımına')} bakın.${BEN?'':' Yazmak için üye girişi gerekir.'}</p></section>
+  <section><h2>Son değişiklikler</h2>${sonSayfalar(5)}<p><a href="#/Özel:Son değişiklikler">Tümünü gör</a></p></section>
+  <section><h2>Kategoriler</h2><div class="etk">${k.map(([x,l])=>`<a href="${esc(url(x))}">${esc(adsiz(x))} <b>${l.length}</b></a>`).join('')||'<span class="mut">Henüz kategori yok.</span>'}</div></section></div>`;
+  $('#yf').onsubmit=e=>{e.preventDefault();olustur($('#yad').value)}}
+function olustur(v){const t=norm(v);if(!gecerli(t))return tost('Bu başlık kullanılamaz. [ ] { } | # < > karakterlerini çıkarın.');location.hash=var_(t)?url(t):url(t,{a:'duzenle'})}
+function sonSayfalar(n,izl){ // sayfaların son hâlinden, ek okuma yapmadan
+  const a=tumu().filter(p=>!izl||izl.includes(p.ad)||izl.includes(norm(p.ad.replace(/^Tartışma:/,'')))).sort((x,y)=>y.t-x.t).slice(0,n);
+  return a.length?`<ul class="dz">${a.map(p=>`<li>${bag(p.ad)} <span class="mut kck">${kul(p.uid,p.kim)}, ${tarih(p.t)}${izl&&p.ozet?` <i>(${esc(p.ozet)})</i>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Gösterilecek değişiklik yok.</p>'}
+function degListe(a){let g='';return a.map(s=>{const ad=PID.get(s.pid)||s.ad,x=gun(s.t),b=x!==g?`${g?'</ul>':''}<h2>${x}</h2><ul class="dz">`:'';g=x;
+    return b+`<li>${saat(s.t)} · ${s.once?`<a href="${esc(url(ad,{a:'fark',e:s.once,y:s.id}))}">fark</a>`:'<b>yeni</b>'} · ${bag(ad)} · ${dy(s.fark)} · ${kul(s.uid,s.kim)} ${s.ozet?`<i>(${esc(s.ozet)})</i>`:''}</li>`}).join('')+(g?'</ul>':'<p class="mut">Gösterilecek değişiklik yok.</p>')}
+
+/* ---------- Özel sayfalar ---------- */
+const OZEL={
+ 'Tüm sayfalar'(o){const u=o.get('u')||'',l=tumu().filter(p=>uzay(p.ad)===u).map(p=>p.ad);
+  ic.innerHTML=baslik('Tüm sayfalar')+`<div class="etk" style="margin:14px 0 22px">${['','Kategori','Şablon','Tartışma','Yardım'].map(x=>`<a href="${esc(url('Özel:Tüm sayfalar',x?{u:x}:0))}" ${x===u?'style="border-color:var(--turq);font-weight:700"':''}>${x||'Maddeler'}</a>`).join('')}</div>`+(l.length?harfli(l,u?adsiz:undefined):'<p class="mut">Bu türde sayfa yok.</p>')},
+ 'Kategoriler'(){const k=new Set([...dizin().kat.keys(),...tumu().map(p=>p.ad).filter(x=>uzay(x)==='Kategori')]);ic.innerHTML=baslik('Kategoriler')+`<p>Bir sayfayı kategoriye eklemek için metnin sonuna <code>[[Kategori:Ad]]</code> yazın.</p><div class="etk">${[...k].sort(trsira).map(x=>`<a href="${esc(url(x))}">${esc(adsiz(x))} <b>${(dizin().kat.get(x)||[]).length}</b></a>`).join('')}</div>`},
+ 'Rastgele'(){const m=maddeler();location.replace(m.length?url(m[Math.floor(Math.random()*m.length)].ad):'#/')},
+ async 'Son değişiklikler'(){const n=YON,b=baslik('Son değişiklikler');ic.innerHTML=b+'<p class="mut">Yükleniyor…</p>';
+  try{const s=await F_.getDocs(F_.query(K('surumler'),F_.orderBy('t','desc'),F_.limit(100)));if(n===YON)ic.innerHTML=b+degListe(s.docs.map(surumCoz).filter(x=>PID.has(x.pid)&&var_(PID.get(x.pid))))}catch(x){if(n===YON)ic.innerHTML=b+`<p class="eksi">${esc(hata(x))}</p>`}},
+ 'Hesabım':hesapSayfa,'Yönetim':panel,'Katkılar':katkilar,
+ 'İzleme listesi'(){const l=izlenen();ic.innerHTML=baslik('İzleme listem')+(!BEN?`<p>İzleme listesi üyelere özeldir.</p>${GIRISB}`:l.length?`<div class="etk" style="margin-top:14px">${l.map(x=>`<a href="${esc(url(x))}">${esc(x)}</a>`).join('')}</div>${sonSayfalar(100,l)}`:'<p>İzlediğiniz sayfa yok. Bir sayfadaki “☆ İzle” düğmesiyle buraya ekleyebilirsiniz.</p>')},
+ 'İstenen sayfalar'(){const l=[...dizin().geri].filter(([k])=>!var_(k)&&!/^(Özel|Dosya|Şablon):/.test(k)&&k!=='Ana Sayfa').sort((a,b)=>b[1].length-a[1].length||trsira(a[0],b[0]));
+  ic.innerHTML=baslik('İstenen sayfalar')+'<p>Başka sayfalardan bağlantı verilmiş ama henüz yazılmamış sayfalar.</p>'+`<ul class="dz">${l.map(([k,v])=>`<li>${bag(k)} <span class="mut">← ${v.map(x=>bag(x)).join(', ')}</span></li>`).join('')||'<li class="mut">İstenen sayfa yok.</li>'}</ul>`},
+ 'Yetim sayfalar'(){const l=maddeler().filter(p=>!(dizin().geri.get(p.ad)||[]).some(x=>x!==p.ad)).map(p=>p.ad);ic.innerHTML=baslik('Yetim sayfalar')+'<p>Hiçbir sayfadan bağlantı verilmemiş maddeler.</p>'+(l.length?harfli(l):'<p class="mut">Yetim sayfa yok.</p>')},
+ 'Sayfaya bağlantılar'(o){const h=norm(o.get('s')||''),l=dizin().geri.get(h)||[];ic.innerHTML=baslik(`“${esc(h)}” sayfasına bağlantılar`)+(l.length?`<ul class="dz">${l.sort(trsira).map(x=>`<li>${bag(x)}</li>`).join('')}</ul>`:'<p class="mut">Bu sayfaya bağlantı veren sayfa yok.</p>')},
+ 'Dosyalar'(){const l=[...D.values()].sort((a,b)=>b.t-a.t);ic.innerHTML=baslik('Dosyalar ve resimler',yazarMi()?'<button class="btn ana" data-act="dosyaekle">Resim yükle</button>':'')+`<p>Resmi bir maddeye eklemek için <code>[[Dosya:Ad|sağ|260px|Açıklama]]</code> yazın.</p><div class="gal">${l.map(f=>`<a href="${esc(url('Dosya:'+f.ad))}"><img ${gor(f)} alt="" loading="lazy">${esc(f.ad)}</a>`).join('')||'<span class="mut">Henüz resim yok.</span>'}</div>`},
+ 'Ara'(o){const q=o.get('q')||'',r=ara(q,100),t=norm(q);$('#q').value=q;ic.innerHTML=baslik('Arama sonuçları')+`<p>“${esc(q)}” için ${r.length} sonuç.${t&&!var_(t)&&gecerli(t)?` ${bag(t,`“${t}” maddesini oluştur`)}`:''}</p>`+r.map(({p})=>`<div class="sonuc"><a class="b" href="${esc(url(p.ad))}">${esc(p.ad)}</a><p>${kesit(p,q)}</p><span class="mut kck">${sayi(p.metin.length)} karakter, ${gun(p.t)}</span></div>`).join('')},
+};
+function dosyaSayfa(ad){const f=D.get(adsiz(ad));if(!f){ic.innerHTML=baslik(esc(ad))+'<p>Bu adda bir dosya yok.</p>'+(yazarMi()?'<button class="btn ana" data-act="dosyaekle">Resim yükle</button>':'');return}
+  const k=dizin().dos.get(f.ad)||[];ic.innerHTML=baslik(esc(ad),editorMi()||(yazarMi()&&f.uid===BEN.uid)?`<button class="btn sil" data-act="dosyasil" data-ad="${esc(f.ad)}">Dosyayı sil</button>`:'')+`<p><img ${gor(f)} alt="${esc(f.ad)}" style="max-width:100%;max-height:70vh;background:var(--soft)"></p><p class="mut">${kul(f.uid,f.kim)}, ${tarih(f.t)}, yaklaşık ${sayi(Math.round(f.boy*.75/1024))} KB</p><p>Kullanım kodu: <code>[[Dosya:${esc(f.ad)}|sağ|260px|Açıklama]]</code></p><h2>Kullanıldığı sayfalar</h2>${k.length?`<ul class="dz">${k.map(x=>`<li>${bag(x)}</li>`).join('')}</ul>`:'<p class="mut">Hiçbir sayfada kullanılmıyor.</p>'}`}
+
+/* ============================================================
+   5) DÜZENLEYİCİ
+   ============================================================ */
+const ARAC=[['<b>K</b>','Kalın (Ctrl+B)',"'''","'''",'kalın metin'],['<i>E</i>','Eğik (Ctrl+I)',"''","''",'eğik metin'],['Başlık','Bölüm başlığı','\n== ',' ==\n','Başlık'],['Alt başlık','Alt bölüm başlığı','\n=== ',' ===\n','Alt başlık'],['Bağlantı','Başka bir maddeye bağlantı (Ctrl+K)','[[',']]','Madde adı'],['Web adresi','Dış bağlantı','[https:// ',']','açıklama'],['• Liste','Madde imli liste','\n* ','','öğe'],['1. Liste','Numaralı liste','\n# ','','öğe'],['Kaynak','Dipnot / kaynak','<ref>','</ref>','Kaynağın adı, yayın, tarih'],
+ ['Resim','resim'],['Tablo','Tablo ekle','\n{|\n|+ Tablo adı\n! Başlık 1 !! Başlık 2\n|-\n| ',' || değer\n|-\n| değer || değer\n|}\n','değer'],['Bilgi kutusu','Sağda özet kutusu','{{Bilgi kutusu\n| başlık = ','\n| resim = \n| altyazı = \n| Özellik = değer\n}}\n','Ad'],['Alıntı','Alıntı','\n{{Alıntı|','|Söyleyen}}\n','alıntı metni'],['Kategori','Kategori ekle','\n[[Kategori:',']]','Ad']];
+function yazEkle(t,on,ar,vs){t.focus();const a=t.selectionStart,b=t.selectionEnd,s=t.value.slice(a,b)||vs;if(on[0]==='\n'&&(a===0||t.value[a-1]==='\n'))on=on.slice(1);
+  koy(t,on+s+ar);t.setSelectionRange(a+on.length,a+on.length+s.length)}
+function koy(t,x){if(!document.execCommand('insertText',false,x)){t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}}
+function duzenleyici(ad,o){
+  simdiki=ad;if(!gecerli(ad)){ic.innerHTML=baslik(esc(ad))+'<p>Bu başlık kullanılamaz.</p>';return}
+  const en=engel(ad);if(en){ic.innerHTML=baslik(esc(ad))+sekme(ad,'duzenle')+`<div class="uyari">${en}</div>`+(var_(ad)?`<p>Sayfanın kaynağı:</p><pre class="kaynak">${esc(metin(ad))}</pre>`:'');return}
+  const p=var_(ad),bolum=o.get('bolum'),anh='taslak.'+ad+'|'+(bolum??''),tas=LS.al(anh,null);
+  const taban=tas?tas.taban:p?p.surum:null,tm=tas?.tm??(p?p.metin:'');
+  const b=bolum!==null&&p?bolumler(tm)[+bolum]:null,ilk=b?tm.slice(b.bas,b.son).replace(/\s+$/,''):p?tm:uzay(ad)?'':`'''${ad}''', `;
+  const cift=LS.al('cift',innerWidth>1100);
+  ic.innerHTML=baslik(esc(ad)+(b?` <span class="mut" style="font-size:.6em">bölüm: ${esc(sade(b.ad))}</span>`:p?'':' <span class="mut" style="font-size:.6em">yeni sayfa</span>'))+sekme(ad,'duzenle')+(tas?'<div class="uyari">Kaydedilmemiş taslağınız geri yüklendi. <a href="#" id="tasat">Taslağı at</a></div>':'')+`<form id="ef"><div class="arac">${ARAC.map((a,i)=>`<button type="button" data-a="${i}" title="${esc(a.length>2?a[1]:'Resim ekle')}">${a[0]}</button>`).join('')}</div><div class="ed ${cift?'cift':''}"><textarea id="metin" spellcheck="true" lang="tr" aria-label="Sayfa metni"></textarea><div id="on" class="mw" aria-label="Önizleme" ${cift?'':'hidden'}></div></div><div id="tamam"></div>
+  <div class="row"><input class="inp" id="ozet" maxlength="200" style="flex:1 1 260px" placeholder="Ne değiştirdiniz? (isteğe bağlı)" aria-label="Değişiklik özeti"><label><input type="checkbox" id="kucuk"> Küçük değişiklik</label></div><p class="row"><button class="btn ana" title="Ctrl+S">Kaydet</button><button type="button" class="btn" id="onb" aria-pressed="${cift}">Önizleme</button><button type="button" class="btn" id="frk">Değişiklikleri göster</button><button type="button" class="btn" id="vaz">Vazgeç</button></p></form><div id="farkal"></div>`;
+  const t=$('#metin'),on=$('#on');t.value=tas?tas.metin:ilk;let z1,z2;
+  const ham=()=>b?tm.slice(0,b.bas)+t.value.replace(/\s+$/,'')+(tm.slice(b.son)?'\n\n'+tm.slice(b.son):''):t.value;
+  const ciz=()=>{if(!on.hidden)on.innerHTML=cevir(t.value,ad).h};
+  const sakla=()=>{clearTimeout(z1);if(ED!==ed)return;t.value===ilk?LS.sil(anh):LS.koy(anh,{metin:t.value,taban,tm})};
+  const ed=ED={sakla};ciz();
+  const oneriler=()=>{const m=t.value.slice(0,t.selectionStart).match(/\[\[([^\[\]|\n]{1,60})$/),k=$('#tamam');if(!m){k.innerHTML='<span class="mut">İpucu: [[ yazınca madde adları önerilir. Resim dosyasını metnin üzerine sürükleyebilirsiniz.</span>';return}
+    const f=duz(m[1]),l=[...tumu().map(p=>p.ad),...[...dizin().kat.keys()].filter(x=>!var_(x)),...[...D.keys()].map(x=>'Dosya:'+x)].filter(x=>duz(x).includes(f)).sort((a,b)=>duz(b).startsWith(f)-duz(a).startsWith(f)||trsira(a,b)).slice(0,8);
+    k.innerHTML=l.map(x=>`<button type="button">${esc(x)}</button>`).join('')||'<span class="mut">Eşleşen sayfa yok. Yazdığınız ad kırmızı bağlantı olur.</span>';
+    k.querySelectorAll('button').forEach(d=>{d.onmousedown=e=>e.preventDefault();d.onclick=()=>{t.focus();const e=t.selectionStart,var2=t.value.slice(e,e+2)===']]';t.setSelectionRange(e-m[1].length,e);koy(t,d.textContent+(var2?'':']]'));if(var2)t.setSelectionRange(t.selectionStart+2,t.selectionStart+2)}})};
+  oneriler();
+  t.oninput=()=>{clearTimeout(z1);clearTimeout(z2);z1=setTimeout(sakla,500);z2=setTimeout(ciz,200);oneriler()};t.onclick=t.onkeyup=oneriler;
+  const resimKoy=async fs=>{for(const f of fs){const d=await dosyaYukle(f);if(d&&ED===ed)yazEkle(t,`\n[[Dosya:${d.ad}|sağ|260px|`,']]\n','Açıklama')}};
+  const resimSec=async()=>{const l=[...D.keys()].sort(trsira);const r=await sor('Resim ekle',`${l.length?`<label>Yüklü resimler<select class="inp" name="ad"><option value="">Seçin</option>${l.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}<label>Bilgisayardan yükle<input class="inp" type="file" name="f" accept="image/*"></label><label>Açıklama<input class="inp" name="alt"></label><label>Konum<select class="inp" name="yer"><option>sağ</option><option>sol</option><option>orta</option></select></label>`,'Ekle');
+    if(!r)return;let n=r.get('ad');const f=r.get('f');if(f&&f.size){const d=await dosyaYukle(f);n=d?.ad}if(n&&ED===ed)yazEkle(t,`\n[[Dosya:${n}|${r.get('yer')}|260px|`,']]\n',r.get('alt')||'Açıklama')};
+  document.querySelector('.arac').onclick=e=>{const d=e.target.closest('button');if(!d)return;const a=ARAC[d.dataset.a];a.length>2?yazEkle(t,a[2],a[3],a[4]):resimSec()};
+  t.onkeydown=e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase(),i={b:0,i:1,k:4}[k];if(i!==undefined){e.preventDefault();yazEkle(t,...ARAC[i].slice(2))}};
+  $('#ef').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#ef').requestSubmit()}};
+  t.ondragover=e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()};t.ondrop=e=>{if(e.dataTransfer.files.length){e.preventDefault();resimKoy(e.dataTransfer.files)}};
+  t.onpaste=e=>{const f=[...e.clipboardData.files].filter(x=>x.type.startsWith('image/'));if(f.length&&!e.clipboardData.getData('text/plain')){e.preventDefault();resimKoy(f)}};
+  $('#onb').onclick=()=>{on.hidden=!on.hidden;on.parentNode.classList.toggle('cift',!on.hidden);$('#onb').setAttribute('aria-pressed',!on.hidden);LS.koy('cift',!on.hidden);ciz()};
+  $('#frk').onclick=()=>{$('#farkal').innerHTML='<h2>Değişiklikler</h2>'+fark(ilk,t.value);$('#farkal').scrollIntoView({behavior:'smooth'})};
+  const birak=()=>{clearTimeout(z1);LS.sil(anh);ED=null};
+  $('#vaz').onclick=async()=>{if(t.value!==ilk&&!await sor('Değişiklikler atılsın mı?','<p>Kaydetmediğiniz metin silinecek.</p>','At'))return;birak();location.hash=p?url(ad):'#/'};
+  if(tas)$('#tasat').onclick=e=>{e.preventDefault();birak();duzenleyici(ad,o)};
+  let mesgul=false;
+  $('#ef').onsubmit=async e=>{e.preventDefault();if(mesgul)return;mesgul=true;const kb=$('#ef .btn.ana');try{
+    const yeni=ham().replace(/~~~~/g,()=>`— ${kim()}, ${tarih(Date.now())}`),g=var_(ad);
+    if(!yeni.trim())return tost('Boş sayfa kaydedilemez.');
+    if(g&&g.metin===yeni){birak();location.hash=url(ad);return tost('Değişiklik yapılmadı.')}
+    sakla();const oz=$('#ozet').value.trim()||(b?sade(b.ad)+' bölümü':g?'':'Sayfa oluşturuldu'),kc=$('#kucuk').checked;kb.disabled=true;
+    try{await kaydet(ad,yeni,oz,kc,taban)}catch(x){if(x.kod!=='cakisma')throw x;
+      if(!await sor('Bu sayfa siz yazarken değişti','<p>Başka biri bu arada yeni bir sürüm kaydetti. Devam ederseniz sizin metniniz güncel sürüm olur, diğer sürüm geçmişte kalır. Vazgeçerseniz metniniz taslak olarak durur.</p>','Yine de kaydet'))return;
+      await kaydet(ad,yeni,oz,kc)}
+    birak();location.hash=url(ad);tost('Kaydedildi.')
+   }catch(x){console.warn(x);tost(hata(x).replace(/\.$/,'')+'. Metniniz taslak olarak duruyor.')}finally{mesgul=false;kb.disabled=false}}}
+
+async function kucult(veri){ // Firestore belge sınırı 1 MB: sığana kadar küçült
+  const im=new Image;im.src=veri;await im.decode();const g=im.naturalWidth||1200,y=im.naturalHeight||900;
+  for(const [en,q] of [[1600,.85],[1400,.75],[1100,.7],[800,.65],[600,.55]]){const k=Math.min(1,en/Math.max(g,y)),c=document.createElement('canvas');c.width=Math.round(g*k);c.height=Math.round(y*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const v=c.toDataURL('image/webp',q);if(v.length<900000)return v}
+  return null}
+async function dosyaYukle(f){
+  if(!f.type.startsWith('image/')){tost('Yalnızca resim yüklenebilir.');return null}
+  try{
+    if(!yazarMi())throw new Hata('Resim yüklemek için üye girişi gerekir');
+    let veri=await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
+    if(/svg|gif/.test(f.type)){if(veri.length>900000)throw new Hata('SVG ve GIF dosyaları en fazla 650 KB olabilir')}
+    else{const k=await kucult(veri);if(!k)throw new Hata('Resim yeterince küçültülemedi');if(k.length<veri.length||veri.length>900000)veri=k}
+    let n=buyuk(f.name.replace(/[\[\]{}|#<>:_]/g,' ').replace(/\s+/g,' ').trim()).slice(-180)||'Resim',i=2;const m=n.match(/^(.*?)(\.\w+)?$/);while(D.has(n)||DYOK.has(n))n=`${m[1]} ${i++}${m[2]||''}`;
+    const d={ad:n,uid:BEN.uid,kim:BEN.ad,boy:veri.length,yok:false},b=F_.writeBatch(fs);b.set(R('dosyalar',dKey(n)),{...d,t:simdi(),g:simdi()});b.set(R('dosyaveri',dKey(n)),{veri});await b.commit();
+    const y={...d,t:Date.now(),g:0};VERI.set(n,veri);D.set(n,y);return y
+  }catch(x){console.warn(x);tost(hata(x));return null}}
+
+/* ============================================================
+   6) YEDEK, PENCERE, OLAYLAR
+   ============================================================ */
+function sor(b,h,tamam='Tamam'){return new Promise(ok=>{const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2>${esc(b)}</h2>${h}<div class="row"><button type="button" class="btn" id="dv">Vazgeç</button><button class="btn ana">${esc(tamam)}</button></div></form>`;let r=null;
+  const f=d.querySelector('form');f.onsubmit=()=>{r=new FormData(f)};d.querySelector('#dv').onclick=()=>d.close();d.onclose=()=>ok(r);d.showModal();(f.querySelector('input,select')||f.querySelector('.ana')).focus()})}
+let tz;function tost(m,kal){const t=$('#tost');t.textContent=m;t.hidden=false;clearTimeout(tz);if(!kal)tz=setTimeout(()=>t.hidden=true,5000)}
+function dosyaSec(kabul,coklu){return new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept=kabul;i.multiple=!!coklu;i.onchange=()=>ok([...i.files]);i.oncancel=()=>ok([]);i.click()})}
+function temizYedek(j){ // dışarıdan gelen dosyayı denetle
+  if(!j||j.tur!=='bbviki'||!Array.isArray(j.sayfalar))throw Error('Bu dosya bir Bb Viki yedeği değil');
+  const sayfalar=j.sayfalar.filter(p=>p&&typeof p.ad==='string'&&Array.isArray(p.surum)&&p.surum.length).map(p=>({ad:p.ad,silindi:+p.silindi||0,surum:p.surum.map(s=>({id:String(s.id||''),t:+s.t||Date.now(),kim:String(s.kim||'Misafir'),ozet:String(s.ozet||''),kucuk:!!s.kucuk,metin:String(s.metin??'')}))}));
+  const dosyalar=(Array.isArray(j.dosyalar)?j.dosyalar:[]).filter(d=>d&&typeof d.ad==='string'&&/^data:image\//.test(d.veri)).map(d=>({ad:d.ad,veri:d.veri,t:+d.t||Date.now(),kim:String(d.kim||'Misafir')}));
+  return{sayfalar,dosyalar}}
+const EYLEM={
+  menu(){document.body.classList.toggle('menu')},
+  tema(){const y=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=y;LS.koy('tema',y)},
+  kim(){document.body.classList.remove('menu');BEN?location.hash='#/Özel:Hesabım':girisPenceresi()},
+  giris(){document.body.classList.remove('menu');girisPenceresi()},kayit(){girisPenceresi('kayit')},
+  async cikis(){ED?.sakla();ED=null;await A_.signOut(auth);location.hash='#/';tost('Çıkış yapıldı.')},
+  async adsec(){if(!auth?.currentUser||BEN?.ad)return;const r=await sor('Kullanıcı adı seçin',`<p>Üyeliğiniz tamamlanmamış. Düzenleme geçmişinde görünecek bir ad seçin.</p><input class="inp" name="ad" required minlength="3" maxlength="30" aria-label="Kullanıcı adı">`,'Kaydet');if(!r)return;await uyeYaz(r.get('ad').trim().replace(/\s+/g,' '));girisKaydi('kayit');tost('Kullanıcı adınız kaydedildi.')},
+  async dogrula(){await A_.sendEmailVerification(auth.currentUser);tost('Doğrulama bağlantısı gönderildi.')},
+  async dogruladim(){await auth.currentUser.reload();if(!auth.currentUser.emailVerified)return tost('E-posta henüz doğrulanmamış görünüyor.');await auth.currentUser.getIdToken(true);await benIzle(auth.currentUser);git();tost('Yönetici yetkiniz açıldı.')},
+  async yonetici(){ // yalnızca arayüzü açar; gerçek yetkiyi Firestore kuralları verir
+    const u=auth.currentUser;KOK=BEN.eposta;if(u.emailVerified){await benIzle(u);try{await F_.getDocs(F_.query(K('girisler'),F_.limit(1)))}catch(x){KOK='';kabuk();git();throw x.code==='permission-denied'?new Hata('Bu hesap, kurallarda yazan ana yönetici değil.'):x}LS.koy('yonetici',KOK);kabuk();git();return tost('Yönetici yetkiniz açıldı.')}
+    LS.koy('yonetici',KOK);await A_.sendEmailVerification(u);git();tost('E-postanıza doğrulama bağlantısı gönderildi.')},
+  async parola(){const r=await sor('Parolayı değiştir','<label>Şimdiki parola<input class="inp" type="password" name="e" required autocomplete="current-password"></label><label>Yeni parola (en az 6 karakter)<input class="inp" type="password" name="y" required minlength="6" autocomplete="new-password"></label>','Değiştir');if(!r)return;const u=auth.currentUser;await A_.reauthenticateWithCredential(u,A_.EmailAuthProvider.credential(u.email,r.get('e')));await A_.updatePassword(u,r.get('y'));tost('Parolanız değişti.')},
+  async onbellek(){await DB.temizle();location.reload()},
+  yenile(){location.reload()},ayarsil(){LS.sil('firebase');location.reload()},
+  async kuralkopya(){const i=$('#kfe'),e=(i?i.value:KOK).trim().toLowerCase();if(!epostaMi(e)){if(i){i.focus();$('#kfh').textContent='Önce yönetici e-postasını yazın.'}return tost(i?'Önce yönetici e-postasını yazın.':'FIREBASE_AYAR içindeki yonetici alanı boş.')}
+    if(i&&FIREBASE_AYAR.apiKey)LS.koy('yonetici',e);if($('#kfh'))$('#kfh').textContent='';const m=kuralMetni(e);try{await navigator.clipboard.writeText(m);tost('Kurallar kopyalandı. Firestore > Rules sekmesine yapıştırın.')}catch{await sor('Kuralları kopyalayın',`<textarea class="inp" rows="12" readonly onfocus="this.select()">${esc(m)}</textarea>`)}},
+  async yeni(){document.body.classList.remove('menu');const r=await sor('Yeni madde','<label>Başlık<input class="inp" name="ad" required maxlength="200"></label>','Oluştur');if(r)olustur(r.get('ad'))},
+  async izle(e,d){const l=[...izlenen()],i=l.indexOf(d.ad);i<0?l.push(d.ad):l.splice(i,1);await F_.updateDoc(R('uyeler',BEN.uid),{izle:l});e.textContent=i<0?'★ İzleniyor':'☆ İzle';e.setAttribute('aria-pressed',i<0)},
+  yazdir(e){e.closest('details').open=false;window.print()},
+  async kopya(e,d){e.closest('details').open=false;try{await navigator.clipboard.writeText(metin(d.ad));tost('Viki metni kopyalandı.')}catch{tost('Kopyalanamadı. Düzenle sekmesinden metni seçebilirsiniz.')}},
+  async konu(e,d){const en=engel(d.ad);if(en){if(!BEN)return girisPenceresi();return tost(BEN.ad?'Bu sayfada konu açamazsınız.':'Önce bir kullanıcı adı seçin.')}const r=await sor('Yeni konu','<label>Konu<input class="inp" name="k" required maxlength="120"></label><label>İletiniz<textarea class="inp" name="m" rows="6" required></textarea></label>','Gönder');if(!r)return;
+    await kaydet(d.ad,m=>(m?m.trimEnd()+'\n\n':'')+`== ${r.get('k').trim()} ==\n${r.get('m').trim()} <small>— ${kim()}, ${tarih(Date.now())}</small>`,r.get('k').trim()+' (yeni konu)');location.hash===url(d.ad)?git():location.hash=url(d.ad);git()},
+  async silsayfa(e,d){const g=(dizin().geri.get(d.ad)||[]).length;if(!await sor('Sayfa silinsin mi?',`<p><b>${esc(d.ad)}</b> silinecek. Yönetim panelinden geri getirilebilir.</p>${g?`<p>${g} sayfa buraya bağlantı veriyor, bu bağlantılar kırmızıya döner.</p>`:''}`,'Sil'))return;
+    const p=S.get(d.ad);await F_.updateDoc(R('sayfalar',p.pid),{silindi:simdi(),silen:BEN.ad,metin:'',g:simdi()});uygula([{...p,silindi:Date.now(),silen:BEN.ad,metin:'',g:0}]);tost('Sayfa silindi.');location.hash='#/'},
+  async geri(e,d){const p=S.get(d.ad),m=await metinAl(p.surum);await F_.updateDoc(R('sayfalar',p.pid),{silindi:null,silen:'',metin:m,g:simdi()});uygula([{...p,silindi:0,silen:'',metin:m,g:0}]);tost('Sayfa geri getirildi.');git()},
+  async kalici(e,d){if(!await sor('Kalıcı olarak silinsin mi?',`<p><b>${esc(d.ad)}</b> ve bütün geçmişi silinecek. Bu işlem geri alınamaz.</p>`,'Kalıcı sil'))return;const p=S.get(d.ad),s=await F_.getDocs(F_.query(K('surumler'),F_.where('pid','==',p.pid)));
+    const b0=F_.writeBatch(fs);b0.update(R('sayfalar',p.pid),{yok:true,metin:'',g:simdi()});b0.delete(R('adlar',adKey(p.ad)));await b0.commit();
+    for(let i=0;i<s.docs.length;i+=200){const b=F_.writeBatch(fs);s.docs.slice(i,i+200).forEach(x=>{b.delete(R('surummetin',x.id));b.delete(R('surumler',x.id))});await b.commit()}
+    uygula([{...p,yok:true}]);tost('Sayfa kalıcı olarak silindi.');git()},
+  async dondur(e,d){if(!await sor('Bu sürüme dönülsün mü?',`<p>${tarih(+d.t)} tarihli metin güncel sürüm olacak. Aradaki sürümler geçmişte kalır.</p>`,'Döndür'))return;await kaydet(d.ad,await metinAl(d.id),`${tarih(+d.t)} sürümüne döndürüldü`);location.hash=url(d.ad);tost('Sayfa döndürüldü.')},
+  async tasi(e,d){e.closest('details').open=false;const r=await sor('Sayfanın adını değiştir',`<label>Yeni ad<input class="inp" name="ad" required maxlength="200" value="${esc(d.ad)}"></label><label><input type="checkbox" name="y" checked> Eski addan yenisine yönlendirme bırak</label>`,'Değiştir');if(!r)return;const y=norm(r.get('ad'));
+    if(y===d.ad)return;if(!gecerli(y))return tost('Bu başlık kullanılamaz.');
+    const birak=r.get('y'),tasi=(a,b,yon)=>F_.runTransaction(fs,async tx=>{const p=await adBul(tx,a),h=await adBul(tx,b);if(!p||p.silindi)throw new Hata('Sayfa bulunamadı');
+      if(h&&(h.silindi||bilgi(h).yon!==a))throw new Hata(h.silindi?'Bu adda silinmiş bir sayfa var':'Bu adda bir sayfa zaten var');
+      const L=[surumYaz(tx,p.pid,b,p,p.metin,`“${a}” adı “${b}” olarak değiştirildi`,true)];tx.set(R('adlar',adKey(b)),{pid:p.pid,ad:b});
+      if(h||yon){const pid=h?h.pid:yeniKimlik('sayfalar');L.push(surumYaz(tx,pid,a,h,`#YÖNLENDİR [[${b}]]`,'Yönlendirme',true));tx.set(R('adlar',adKey(a)),{pid,ad:a})}else tx.delete(R('adlar',adKey(a)));return L});
+    uygula(await tasi(d.ad,y,birak));if(uzay(d.ad)!=='Tartışma'&&var_('Tartışma:'+d.ad)&&!S.has('Tartışma:'+y))try{uygula(await tasi('Tartışma:'+d.ad,'Tartışma:'+y,false))}catch(x){console.warn(x)}
+    location.hash=url(y);tost('Sayfanın adı değişti.')},
+  async koru(e,d){e.closest('details').open=false;const p=var_(d.ad),r=await sor('Sayfa koruması',`<label>Kimler düzenleyebilsin?<select class="inp" name="k"><option value="">Bütün üyeler</option><option value="editor" ${p.koruma==='editor'?'selected':''}>Editörler ve yöneticiler</option>${yoneticiMi()?`<option value="admin" ${p.koruma==='admin'?'selected':''}>Yalnızca yöneticiler</option>`:''}</select></label>`,'Kaydet');if(!r)return;const k=r.get('k');await F_.updateDoc(R('sayfalar',p.pid),{koruma:k,g:simdi()});uygula([{...S.get(d.ad),koruma:k,g:0}]);git();tost('Koruma değişti.')},
+  async ornek(e){e.disabled=true;try{tost(await iceAktar(ornekIcerik()))}finally{e.disabled=false}git()},
+  async yerelaktar(e){e.disabled=true;try{tost(await iceAktar(await eskiOku()))}finally{e.disabled=false}},
+  async girissil(e){if(!await sor('Eski kayıtlar silinsin mi?','<p>90 günden eski giriş kayıtları kalıcı olarak silinecek.</p>','Sil'))return;let n=0;for(;;){const s=await F_.getDocs(F_.query(K('girisler'),F_.where('t','<',F_.Timestamp.fromMillis(Date.now()-90*864e5)),F_.limit(300)));if(!s.docs.length)break;const b=F_.writeBatch(fs);s.docs.forEach(x=>b.delete(R('girisler',x.id)));await b.commit();n+=s.docs.length}tost(`${n} kayıt silindi.`);git()},
+  async dosyaekle(){const fs=await dosyaSec('image/*',true);let n=0;for(const f of fs)if(await dosyaYukle(f))n++;if(n){tost(`${n} resim yüklendi.`);git()}},
+  async dosyasil(e,d){const k=(dizin().dos.get(d.ad)||[]).length;if(!await sor('Dosya silinsin mi?',`<p><b>${esc(d.ad)}</b> kalıcı olarak silinecek.${k?` ${k} sayfada kullanılıyor.`:''}</p>`,'Sil'))return;const b=F_.writeBatch(fs);b.update(R('dosyalar',dKey(d.ad)),{yok:true,g:simdi()});b.delete(R('dosyaveri',dKey(d.ad)));await b.commit();D.delete(d.ad);DYOK.add(d.ad);VERI.delete(d.ad);location.hash='#/Özel:Dosyalar'},
+  async yedekal(e,d){e.disabled=true;tost('Yedek hazırlanıyor…',1);let y;try{y=await yedekTopla(d.tam)}finally{e.disabled=false}const x=new Date(),g=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,b=new Blob([JSON.stringify(y)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`BbViki-yedek-${g}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);tost('Yedek indirildi.')},
+  async yedekyukle(){const [f]=await dosyaSec('.json,application/json');if(!f)return;let y;try{y=temizYedek(JSON.parse(await f.text()))}catch(x){return tost('Yedek okunamadı: '+x.message)}
+    if(!await sor('Yedekten yükle',`<p>Yedekte ${y.sayfalar.length} sayfa ve ${y.dosyalar.length} dosya var. Vikiye eklensin mi?</p>`,'Yükle'))return;tost(await iceAktar(y))}
+};
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-git]');if(g){e.preventDefault();const k=g.closest('#on')||ic,h=k.querySelector('#'+g.dataset.git);document.body.classList.remove('menu');if(h){h.scrollIntoView({block:/^b/.test(g.dataset.git)?'start':'center'});if(/^r/.test(g.dataset.git)){h.classList.add('vur');setTimeout(()=>h.classList.remove('vur'),1500)}}return}
+  const a=e.target.closest('[data-act]');if(a){if(a.tagName==='A')e.preventDefault();try{await EYLEM[a.dataset.act](a,a.dataset)}catch(x){console.warn(x);tost(hata(x))}return}
+  const th=e.target.closest('.mw .tb th');if(th){const tb=th.closest('table'),i=th.cellIndex,y=th.dataset.y==='1'?-1:1,s=[...tb.rows].filter(r=>r.querySelector('td')),v=r=>r.cells[i]?.textContent.trim()||'',n=x=>/^-?[\d.]+(,\d+)?(\s|%|$)/.test(x)?parseFloat(x.replace(/\./g,'').replace(',','.')):NaN;th.dataset.y=y;
+    s.sort((a,b)=>{const p=n(v(a)),q=n(v(b));return y*(isNaN(p)||isNaN(q)?trsira(v(a),v(b)):p-q)}).forEach(r=>r.parentNode.append(r))}
+  if(!e.target.closest('.alet'))document.querySelectorAll('.alet[open]').forEach(x=>x.open=false);
+  if(!e.target.closest('.ara'))$('#oneri').hidden=true});
+
+/* Arama kutusu */
+const q=$('#q'),on_=$('#oneri');let sc=-1;
+q.oninput=q.onfocus=()=>{sc=-1;const v=q.value.trim();if(!v){on_.hidden=true;return}const r=ara(v,7);on_.innerHTML=r.map(({p})=>`<a href="${esc(url(p.ad))}">${esc(p.ad)}<span>${esc(bilgi(p).giris.slice(0,110))}</span></a>`).join('')+`<a href="${esc(url('Özel:Ara',{q:v}))}"><b>“${esc(v)}”</b> için tüm metinlerde ara</a>`;on_.hidden=false};
+q.onkeydown=e=>{const l=[...on_.children];if(e.key==='Escape'){on_.hidden=true}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!on_.hidden){e.preventDefault();sc=(sc+(e.key==='ArrowDown'?1:-1)+l.length)%l.length;l.forEach((x,i)=>x.classList.toggle('on',i===sc))}};
+$('#araform').onsubmit=e=>{e.preventDefault();const s=on_.hidden?null:on_.children[sc],v=q.value.trim();if(!v)return;on_.hidden=true;q.blur();const tam=tumu().find(p=>duz(p.ad)===duz(v));location.hash=s?s.getAttribute('href'):tam?url(tam.ad):url('Özel:Ara',{q:v})};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.target.closest('input,textarea,select,dialog')){e.preventDefault();q.focus()}if(e.key==='Escape')document.body.classList.remove('menu')});
+
+/* Bağlantı önizlemesi */
+let pz;const pop=$('#pop');
+document.addEventListener('mouseover',e=>{const a=e.target.closest('a[data-on]');if(!a||!matchMedia('(hover:hover)').matches)return;clearTimeout(pz);pz=setTimeout(()=>{let p=var_(a.dataset.on);if(p&&bilgi(p).yon)p=var_(bilgi(p).yon);if(!p||!a.isConnected)return;const b=bilgi(p);if(!b.giris)return;const f=[...b.dos].map(x=>D.get(x)).find(Boolean);
+  pop.innerHTML=(f?`<img ${gor(f)} alt="">`:'')+`<div><b>${esc(p.ad)}</b><br>${esc(b.giris.slice(0,230))}${b.giris.length>230?' …':''}</div>`;pop.hidden=false;const r=a.getBoundingClientRect();pop.style.left=scrollX+Math.max(12,Math.min(r.left,document.documentElement.clientWidth-352))+'px';pop.style.top=scrollY+(r.bottom+pop.offsetHeight+10>innerHeight&&r.top>pop.offsetHeight+70?r.top-pop.offsetHeight-8:r.bottom+8)+'px'},380)});
+document.addEventListener('mouseout',e=>{if(e.target.closest('a[data-on]')){clearTimeout(pz);pop.hidden=true}});
+
+/* İçindekiler: okunan bölümü işaretle */
+addEventListener('scroll',()=>{const l=[...document.querySelectorAll('#icindekiler a')];if(!l.length)return;let k=null;for(const a of l){const h=document.getElementById(a.dataset.git);if(h&&h.getBoundingClientRect().top<130)k=a}l.forEach(a=>a.classList.toggle('on',a===k))},{passive:true});
+addEventListener('pagehide',()=>ED?.sakla());
+
+/* Yönlendirici: #/Sayfa_adı?a=işlem */
+let YON=0;
+function kabuk(){const a=ayar();$('#sitead').textContent=a.site;$('#kim').textContent=BEN?kim():'Giriş yap';$('#yan-kim').textContent=BEN?`Hesabım (${kim()})`:'Giriş yap / Üye ol';$('#yan-panel').hidden=!editorMi();document.documentElement.style.setProperty('--fs',LS.al('fs',17)+'px');$('#alt').textContent=`${a.site}: ${sayi(maddeler().length)} madde.`}
+function git(){
+  if(!FIREBASE_AYAR.apiKey&&!LS.al('firebase',null))return;if(KURALSIZ)return kuralEkrani();YON++;ED?.sakla();ED=null;clearTimeout(pz);pop.hidden=true;on_.hidden=true;document.body.classList.remove('menu');icindekiler([]);simdiki='';
+  const h=location.hash.replace(/^#\/?/,''),i=h.indexOf('?'),o=new URLSearchParams(i<0?'':h.slice(i+1));let t=i<0?h:h.slice(0,i);try{t=decodeURIComponent(t)}catch{}t=norm(t);
+  let kal=false;const a=o.get('a');if(!/^Özel:Ara$/.test(t))q.value='';
+  if(!HAZIR){ic.innerHTML='<p class="mut">Yükleniyor…</p>'}
+  else if(!okurMu()&&!/^Özel:Hesabım$/.test(t))ic.innerHTML=baslik(esc(ayar().site))+`<p>Bu viki yalnızca üyelere açık.</p>${BEN?`<div class="uyari">${engel('')}</div>`:GIRISB}`;
+  else if(!t||t==='Ana Sayfa')anasayfa();
+  else if(uzay(t)==='Özel'){const k=Object.keys(OZEL).find(x=>duz(x)===duz(adsiz(t)));k?OZEL[k](o):ic.innerHTML=baslik('Böyle bir özel sayfa yok')+'<p><a href="#/">Ana sayfaya dön</a></p>'}
+  else if(uzay(t)==='Dosya')dosyaSayfa(t);
+  else if(a==='duzenle')duzenleyici(t,o);else if(a==='gecmis')gecmis(t);else if(a==='fark')farkSayfa(t,o);else kal=oku(t,o)===true;
+  const b=ic.querySelector('h1');document.title=(!t||t==='Ana Sayfa'||!b?'':b.textContent.trim()+' – ')+ayar().site;kabuk();if(!kal)scrollTo(0,0)}
+addEventListener('hashchange',git);
+
+/* ============================================================
+   6b) ÖRNEK İÇERİK (yönetici panelinden yüklenir)
+   ============================================================ */
+const svg=s=>'data:image/svg+xml,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+function ornekIcerik(){
+ const t0=Date.now(),R=[
+ ['Uludağ çizimi.svg',svg('<svg viewBox="0 0 640 420" width="640" height="420"><rect width="640" height="420" fill="#8fd0dd"/><circle cx="500" cy="90" r="42" fill="#ffe9b0"/><path d="M0 300L120 190 210 240 330 80 420 180 480 140 640 290V420H0z" fill="#3c66b5"/><path d="M330 80L420 180 480 140 530 187 480 180 440 215 395 190 350 205 320 165 280 190 262 170z" fill="#fff"/><path d="M0 330Q160 260 320 320T640 310V420H0z" fill="#1b3f94"/><path d="M0 370Q200 320 380 370T640 355V420H0z" fill="#0d5f6b"/><g fill="#0a3f52">'+[40,85,130,200,255,430,480,540,590].map((x,i)=>`<path d="M${x} ${330+i%3*8}l20 62h-40z"/>`).join('')+'</g></svg>')],
+ ['Ulu Cami kubbe şeması.svg',svg('<svg viewBox="0 0 560 460" width="560" height="460"><rect width="560" height="460" fill="#e9f3f5"/><rect x="30" y="30" width="500" height="400" fill="#fff" stroke="#1b3f94" stroke-width="10"/>'+Array.from({length:20},(_,i)=>{const x=80+i%5*100,y=80+Math.floor(i/5)*100;return`<circle cx="${x}" cy="${y}" r="42" fill="${i===7?'#0d7f8c':'#cfe0f5'}" stroke="#1b3f94" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${i===7?16:5}" fill="${i===7?'#fff':'#d1402f'}"/>`}).join('')+'</svg>')]
+ ].map(([ad,veri])=>({ad,veri,t:t0,kim:'Bb Viki'}));
+ const Y={
+'Bursa':`{{Bilgi kutusu
+| başlık = Bursa
+| resim = Uludağ çizimi.svg
+| altyazı = Kentin güneyinde yükselen [[Uludağ]] (çizim)
+| Ülke = Türkiye
+| Bölge = [[Marmara Bölgesi]]
+| Plaka kodu = 16
+| Alan kodu = 224
+| Osmanlı fethi = 1326
+}}
+'''Bursa''', Türkiye'nin [[Marmara Bölgesi]]'nde, [[Uludağ]]'ın kuzey eteklerinde kurulu bir kenttir. 1326'da Orhan Gazi tarafından alındıktan sonra [[Osmanlı İmparatorluğu|Osmanlı Beyliği]]'nin başkenti olmuştur.
+
+== Tarihçe ==
+Kentin adı, antik çağdaki ''Prusa'' adından gelir. Osmanlı döneminde ipek üretimi ve ticaretiyle öne çıkmış, hanlar bölgesi kentin ekonomik merkezi olmuştur.
+
+=== Dünya Mirası ===
+'''Bursa ve Cumalıkızık: Osmanlı İmparatorluğu'nun Doğuşu''' adlı alan, 2014'te UNESCO Dünya Mirası Listesi'ne alınmıştır.<ref>UNESCO Dünya Mirası Merkezi, ''Bursa and Cumalıkızık: the Birth of the Ottoman Empire'', [https://whc.unesco.org/en/list/1452/ liste kaydı]</ref>
+
+== Görülecek yerler ==
+{|
+|+ Öne çıkan yapılar ve yerler
+! Yer !! Tür !! Dönem
+|-
+| [[Ulu Cami]] || Cami || 14. yüzyıl sonu
+|-
+| [[Yeşil Türbe]] || Türbe || 15. yüzyıl
+|-
+| [[Koza Han]] || Han || 15. yüzyıl
+|-
+| [[Cumalıkızık]] || Köy || Osmanlı dönemi
+|}
+
+== Mutfak ==
+* İskender kebap
+* Kestane şekeri
+* İnegöl köfte
+
+== Ayrıca bakınız ==
+* [[İznik]]
+* [[Uludağ]]
+
+== Kaynakça ==
+{{Kaynakça}}
+
+[[Kategori:Bursa]]
+[[Kategori:Türkiye'deki kentler]]`,
+'Uludağ':`{{Bilgi kutusu
+| başlık = Uludağ
+| resim = Uludağ çizimi.svg
+| altyazı = Uludağ (çizim)
+| Yükseklik = 2.543 m
+| Konum = [[Bursa]]
+| Millî park = 1961
+}}
+'''Uludağ''', [[Bursa]] ilinde yer alan, 2.543 metre yüksekliğiyle [[Marmara Bölgesi]]'nin en yüksek dağıdır. Türkiye'nin en bilinen kış sporları merkezlerinden biridir.
+
+== Adı ==
+Antik çağda ''Olympos'' olarak anılan dağlardan biridir. Osmanlı döneminde ''Keşiş Dağı'' adıyla bilinmiştir.
+
+== Doğa ==
+Dağın etekleri ile zirvesi arasındaki yükseklik farkı, bitki örtüsünün kuşaklar hâlinde değişmesine yol açar. Alan 1961'de millî park ilan edilmiştir.
+
+[[Kategori:Bursa]]
+[[Kategori:Dağlar]]`,
+'Ulu Cami':`[[Dosya:Ulu Cami kubbe şeması.svg|sağ|280px|Yirmi kubbenin düzeni. Koyu renkli bölüm şadırvanın bulunduğu yerdir (şema).]]
+'''Ulu Cami''', [[Bursa]] kent merkezinde, Yıldırım Bayezid tarafından 14. yüzyılın sonunda yaptırılan camidir. Yirmi kubbesi ve yapının içinde yer alan şadırvanı ile tanınır.
+
+== Mimari ==
+Çok kubbeli cami tipinin erken Osmanlı dönemindeki en büyük örneklerindendir. Kubbeler beşerli dört sıra hâlinde dizilir ve ayaklar üzerine oturur.
+
+== Hat sanatı ==
+İç duvarlarda ve ayaklarda farklı dönemlerden çok sayıda hat levhası ve duvar yazısı bulunur.
+
+[[Kategori:Bursa]]
+[[Kategori:Camiler]]`,
+'İznik':`{{Bilgi kutusu
+| başlık = İznik
+| İl = [[Bursa]]
+| Antik adı = Nikaia
+| Bilinen ürünü = [[İznik çinisi]]
+}}
+'''İznik''', [[Bursa]] iline bağlı, İznik Gölü'nün doğu kıyısında kurulu tarihî bir ilçedir. Antik adı ''Nikaia'' olan kent, çinileri ve surlarıyla tanınır.
+
+== Tarihçe ==
+Hristiyanlık tarihindeki ilk ekümenik konsil 325 yılında burada toplanmıştır. Kent, 1331'de Orhan Gazi tarafından alınmıştır.
+
+== Çinicilik ==
+{{Ana madde|İznik çinisi}}
+İznik atölyeleri en parlak dönemini 16. yüzyılda yaşamıştır. Kobalt mavisi, turkuaz ve mercan kırmızısı bu çinilerin ayırt edici renkleridir.
+
+[[Kategori:Bursa]]
+[[Kategori:Türkiye'deki ilçeler]]`,
+'ZX Spectrum':`{{Bilgi kutusu
+| başlık = ZX Spectrum
+| Üretici = Sinclair Research
+| Çıkış = 23 Nisan 1982
+| İşlemci = Zilog Z80A, 3,5 MHz
+| Bellek = 16 KB veya 48 KB
+| Çözünürlük = 256 × 192
+}}
+'''ZX Spectrum''', Sinclair Research tarafından 1982'de Birleşik Krallık'ta piyasaya sürülen 8 bitlik ev bilgisayarıdır. Uygun fiyatıyla 1980'lerde pek çok kişinin ilk bilgisayarı olmuştur.
+
+== Donanım ==
+Programlar genellikle ses kasetlerinden yüklenirdi. Lastik tuşlu klavyesinde her tuş birden çok BASIC komutuna karşılık gelirdi.
+
+== Tanınmış oyunlar ==
+* [[Jetpac]] (1983)
+* [[Manic Miner]] (1983)
+* [[Chuckie Egg]] (1983)
+
+== Örnek program ==
+<pre>10 PRINT "MERHABA"
+20 GO TO 10</pre>
+
+[[Kategori:Bilgisayarlar]]`,
+'Python (programlama dili)':`{{Bilgi kutusu
+| başlık = Python
+| Tasarlayan = Guido van Rossum
+| İlk sürüm = 1991
+| Dosya uzantısı = .py
+| Web sitesi = [https://www.python.org python.org]
+}}
+'''Python''', Guido van Rossum'un geliştirdiği ve ilk kez 1991'de yayımlanan, yüksek düzeyli, genel amaçlı bir programlama dilidir. Okunaklı söz dizimiyle bilinir.
+
+== Söz dizimi ==
+Bloklar süslü ayraçlarla değil, girintiyle belirlenir:
+<pre>def selam(ad):
+    return f"Merhaba {ad}"
+
+print(selam("dünya"))</pre>
+
+== Kullanım alanları ==
+# Web geliştirme
+# Veri bilimi ve yapay zekâ
+# Masaüstü araçları (örneğin Tkinter ile)
+
+{{Taslak}}
+
+[[Kategori:Programlama dilleri]]`,
+'Python':'#YÖNLENDİR [[Python (programlama dili)]]',
+'Kategori:Bursa':'[[Bursa]] ili, ilçeleri, doğası ve yapılarıyla ilgili maddeler.',
+'Şablon:Doğum tarihi':`{{{1}}}<small> (doğum yeri: {{{yer|bilinmiyor}}})</small>`,
+'Yardım:Biçimlendirme':`Sayfalar düz metin olarak yazılır. Düzenleyicideki düğmeler aşağıdaki işaretleri sizin yerinize ekler.
+
+== Metin ==
+{|
+! Yazdığınız !! Görünen
+|-
+| <code>'''kalın'''</code> || '''kalın'''
+|-
+| <code>''eğik''</code> || ''eğik''
+|-
+| <code><sub>2</sub></code> ve <code><sup>2</sup></code> || H<sub>2</sub>O, m<sup>2</sup>
+|-
+| <code><mark>vurgu</mark></code> || <mark>vurgu</mark>
+|}
+
+== Başlıklar ==
+<pre>== Bölüm ==
+=== Alt bölüm ===</pre>
+Birden çok başlık olunca içindekiler listesi kendiliğinden oluşur.
+
+== Bağlantılar ==
+{|
+! Yazdığınız !! Görünen
+|-
+| <code>[[Bursa]]</code> || [[Bursa]]
+|-
+| <code>[[Bursa|yeşil kent]]</code> || [[Bursa|yeşil kent]]
+|-
+| <code>[[Bursa#Mutfak]]</code> || [[Bursa#Mutfak]]
+|-
+| <code>[https://www.python.org Python sitesi]</code> || [https://www.python.org Python sitesi]
+|}
+Henüz yazılmamış sayfalara giden bağlantılar kırmızı görünür. Tıklayınca o sayfayı oluşturabilirsiniz.
+
+== Listeler ==
+<pre>* öğe
+** alt öğe
+# birinci
+# ikinci</pre>
+
+== Resimler ==
+<pre>[[Dosya:Uludağ çizimi.svg|sağ|260px|Açıklama]]</pre>
+Konum için ''sağ'', ''sol'' veya ''orta'' yazılır. Resimleri düzenleyiciye sürükleyebilir veya yapıştırabilirsiniz.
+
+== Kaynak gösterme ==
+<pre>Bir bilgi.<ref>Kitabın adı, yazarı, yılı</ref>
+Aynı kaynak: <ref name="a">Kitap</ref> ... <ref name="a"/></pre>
+Kaynaklar sayfa sonunda veya <code>{{Kaynakça}}</code> yazılan yerde listelenir.
+
+== Tablo ==
+<pre>{|
+|+ Tablo adı
+! Başlık 1 !! Başlık 2
+|-
+| değer || değer
+|}</pre>
+Tablo başlığına tıklayınca sütun sıralanır.
+
+== Hazır kutular ==
+* <code>{{Bilgi kutusu | başlık = Ad | resim = Dosya adı | Özellik = değer}}</code>
+* <code>{{Taslak}}</code>, <code>{{Not|metin}}</code>, <code>{{Alıntı|metin|söyleyen}}</code>, <code>{{Ana madde|Sayfa}}</code>
+Kendi şablonunuzu ''Şablon:Ad'' sayfasını oluşturarak yapabilirsiniz. İçinde <code>{{{1}}}</code> veya <code>{{{ad|varsayılan}}}</code> ile değer alırsınız.
+
+== Diğer ==
+* Kategori: <code>[[Kategori:Ad]]</code>
+* Yönlendirme: sayfanın tek satırı <code>#YÖNLENDİR [[Hedef]]</code>
+* İmza: <code>~~~~</code>`};
+ return{dosyalar:R,sayfalar:Object.entries(Y).map(([ad,m],i)=>({ad,surum:[{t:t0-i*1000,kim:'Bb Viki',ozet:'Örnek içerik',kucuk:false,metin:m}]}))}}
+
+/* ============================================================
+   7) ÜYELİK
+   ============================================================ */
+let kayitSuruyor=false,benDur=null;
+const uyeBos=ad=>({ad,eposta:auth.currentUser.email,rol:'uye',durum:ayar().onay?'bekliyor':'aktif',kayit:simdi(),sonGiris:simdi(),izle:[]});
+const adUygun=ad=>/^[A-Za-z0-9ÇĞİÖŞÜçğıöşüâîûÂÎÛ_. -]{3,30}$/.test(ad);
+const ADKURAL='Kullanıcı adı 3-30 karakter olmalı; harf, rakam, boşluk, nokta, tire ve alt çizgi içerebilir';
+async function adBosMu(ad){if(!adUygun(ad))throw new Hata(ADKURAL);if((await F_.getDoc(R('kullaniciadlari',kullaniciKey(ad)))).exists())throw new Hata('Bu kullanıcı adı alınmış, başka bir ad seçin')}
+async function uyeYaz(ad){await adBosMu(ad);const b=F_.writeBatch(fs),u=auth.currentUser.uid;b.set(R('uyeler',u),uyeBos(ad));b.set(R('kullaniciadlari',kullaniciKey(ad)),{uid:u});await b.commit()}
+function girisPenceresi(mod='giris'){
+  if(!auth)return tost('Firebase bağlantısı henüz kurulmadı.');
+  const d=$('#dlg'),kayit=mod==='kayit',unut=mod==='unuttum';d.onclose=null;
+  d.innerHTML=`<form><h2>${kayit?'Üye ol':unut?'Parolamı unuttum':'Giriş yap'}</h2>
+   ${kayit?'<label>Kullanıcı adı (düzenleme geçmişinde herkese görünür)<input class="inp" name="ad" required minlength="3" maxlength="30" autocomplete="nickname"></label>':''}
+   <label>E-posta<input class="inp" name="eposta" type="email" required autocomplete="email"></label>
+   ${unut?'':`<label>Parola${kayit?' (en az 6 karakter)':''}<input class="inp" name="parola" type="password" required minlength="6" autocomplete="${kayit?'new-password':'current-password'}"></label>`}
+   ${kayit?'<p class="mut kck">E-posta adresinizi yalnızca yönetici görür.</p>':''}${unut?'':'<p class="mut kck">Girişte tarih, IP adresi, yaklaşık konum ve cihaz türü kaydedilir. Bu kaydı yalnızca yönetici görür.</p>'}
+   <p class="eksi" id="ghata" role="alert"></p>
+   <div class="row"><button type="button" class="btn" id="dv">Vazgeç</button><button class="btn ana">${kayit?'Üye ol':unut?'Sıfırlama bağlantısı gönder':'Giriş yap'}</button></div>
+   <p class="kck">${kayit?'Üyeliğiniz var mı? <a href="#" data-m="giris">Giriş yapın</a>':unut?'<a href="#" data-m="giris">Girişe dön</a>':`${ayar().kayit?'Üyeliğiniz yok mu? <a href="#" data-m="kayit">Üye olun</a> · ':''}<a href="#" data-m="unuttum">Parolamı unuttum</a>`}</p></form>`;
+  const f=d.querySelector('form');d.querySelector('#dv').onclick=()=>d.close();f.querySelectorAll('[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();girisPenceresi(a.dataset.m)});
+  f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f)),b=f.querySelector('.ana'),h=f.querySelector('#ghata');h.textContent='';b.disabled=true;
+    try{
+      const ep=v.eposta.trim().toLowerCase();
+      if(unut){await A_.sendPasswordResetEmail(auth,ep);d.close();tost('Bu adresle bir üyelik varsa sıfırlama bağlantısı gönderildi.');return}
+      if(kayit){const ad=v.ad.trim().replace(/\s+/g,' '),kk=KOK&&ep===KOK;
+        if(!ayar().kayit&&!kk)throw new Hata('Yeni üyelik şu anda kapalı');
+        await adBosMu(ad);
+        kayitSuruyor=true;try{await A_.createUserWithEmailAndPassword(auth,ep,v.parola);await uyeYaz(ad)}finally{kayitSuruyor=false;if(auth.currentUser)benIzle(auth.currentUser)}
+        girisKaydi('kayit',ad);if(kk)A_.sendEmailVerification(auth.currentUser).catch(x=>console.warn(x));
+        d.close();tost(kk?'Üyelik açıldı. Yönetici yetkisi için e-postanıza gelen bağlantıyı onaylayın.':ayar().onay?'Üyeliğiniz açıldı, yönetici onayı bekleniyor.':`Hoş geldiniz, ${ad}.`);if(kk)location.hash='#/Özel:Hesabım'}
+      else{await A_.signInWithEmailAndPassword(auth,ep,v.parola);girisKaydi('giris');d.close()}
+    }catch(x){console.warn(x);if(h.isConnected){h.textContent=hata(x);b.disabled=false}else tost(hata(x))}};
+  if(!d.open)d.showModal();f.querySelector('input').focus()}
+function cihaz(){const u=navigator.userAgent,s=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'macOS':/Linux/.test(u)?'Linux':'Bilinmiyor',t=/Edg/.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/SamsungBrowser/.test(u)?'Samsung Internet':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Tarayıcı';return`${s}, ${t}`}
+async function ipAl(){const al=async u=>{const c=new AbortController,z=setTimeout(()=>c.abort(),5000);try{return await(await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(z)}};
+  try{const j=await al('https://ipwho.is/');if(j.ip)return{ip:String(j.ip),yer:[j.city,j.country].filter(Boolean).join(', ')}}catch{}
+  try{const j=await al('https://api.ipify.org?format=json');return{ip:String(j.ip||''),yer:''}}catch{}return{ip:'',yer:''}}
+async function girisKaydi(tur,ad){const u=auth.currentUser;if(!u)return;LS.koy('girisgun.'+u.uid,new Date().toDateString());
+  try{const y=await ipAl();if(auth.currentUser!==u)return;const uy=(await F_.getDoc(R('uyeler',u.uid))).data();if(!uy)return;
+    await F_.setDoc(F_.doc(K('girisler')),{uid:u.uid,ad:ad||uy.ad,eposta:u.email,t:simdi(),tur,ip:y.ip.slice(0,60),yer:y.yer.slice(0,120),cihaz:cihaz()});
+    if(tur!=='kayit')await F_.updateDoc(R('uyeler',u.uid),{sonGiris:simdi()})}catch(x){console.warn('Giriş kaydı yazılamadı',x)}}
+async function benIzle(u){ // oturum açan üyenin kaydını canlı izle (rol, engel, onay)
+  benDur?.();benDur=null;if(!u){const v=BEN;BEN=null;if(v)yetkiDegisti();return}
+  // Adres yeni doğrulandıysa oturum anahtarını yenile, yoksa kurallar yöneticiyi tanımaz
+  if(KOK&&u.email===KOK&&u.emailVerified)try{if(!(await u.getIdTokenResult()).claims.email_verified)await u.getIdToken(true)}catch(x){console.warn(x)}
+  if(auth.currentUser!==u)return;benDur?.();
+  return new Promise(ok=>{let ilk=true;benDur=F_.onSnapshot(R('uyeler',u.uid),d=>{const v=d.data(),e=BEN;
+      BEN={uid:u.uid,eposta:u.email,dogru:u.emailVerified,izle:[],...(v?{ad:v.ad,rol:v.rol,durum:v.durum,izle:v.izle||[]}:{})};
+      const deg=!e||['uid','ad','rol','durum','dogru'].some(k=>e[k]!==BEN[k]);
+      if(ilk){ilk=false;ok();if(v&&LS.al('girisgun.'+u.uid,'')!==new Date().toDateString())girisKaydi('devam',v.ad);if(!v)setTimeout(()=>{if(BASLADI&&!$('#dlg').open)EYLEM.adsec()},300)}
+      if(deg)yetkiDegisti()},x=>{console.warn(x);BEN={uid:u.uid,eposta:u.email,dogru:u.emailVerified,izle:[]};ok();if(x.code==='permission-denied')kuralEkrani()})})}
+function yetkiDegisti(){if(!BASLADI)return;kabuk();dinle();if(HAZIR&&!ED)git()}
+const izlenen=()=>BEN?.izle||[];
+
+/* ---------- Hesabım ---------- */
+function hesapSayfa(){
+  ic.innerHTML=baslik('Hesabım')+(!BEN?`<p>Giriş yapmadınız.</p><p>${GIRISB}</p>`:`
+   ${kokAday()&&!BEN.dogru?'<div class="uyari"><p>Yönetici yetkisinin açılması için e-posta adresinizi doğrulayın. Gelen bağlantıya tıkladıktan sonra “Doğruladım” düğmesine basın. İleti gelmediyse istenmeyen klasörüne bakın.</p><button class="btn ana" data-act="dogruladim">Doğruladım</button> <button class="btn" data-act="dogrula">Bağlantıyı yeniden gönder</button></div>':''}
+   ${!yazarMi()?`<div class="uyari">${engel('')}</div>`:''}
+   <div class="tb"><table class="lis"><tr><th>Kullanıcı adı</th><td>${esc(BEN.ad||'–')}</td></tr><tr><th>E-posta</th><td>${esc(BEN.eposta)}</td></tr><tr><th>Yetki</th><td>${esc(kokMu()?'Ana yönetici':ROL[BEN.rol]||'–')}</td></tr><tr><th>Durum</th><td>${esc(DURUM[BEN.durum]||'–')}</td></tr></table></div>
+   ${!KOK&&BEN.ad?'<p>Bu vikinin kurallarına yazılan yönetici siz misiniz? <button class="btn" data-act="yonetici">Yönetici yetkimi aç</button></p>':''}
+   <p class="row">${BEN.ad?`<a class="btn" href="${esc(url('Özel:Katkılar',{u:BEN.uid,ad:BEN.ad}))}">Katkılarım</a>`:''}<button class="btn" data-act="parola">Parolayı değiştir</button><button class="btn sil" data-act="cikis">Çıkış yap</button></p>`)
+   +`<h2>Görünüm</h2><label style="display:block;max-width:300px">Madde yazı boyutu<select class="inp" id="a-fs">${[[15,'Küçük'],[17,'Normal'],[19,'Büyük'],[22,'Çok büyük']].map(([v,y])=>`<option value="${v}" ${v===LS.al('fs',17)?'selected':''}>${y}</option>`).join('')}</select></label>
+   <h2>Önbellek</h2><p>Sayfalar hızlı açılsın diye bu tarayıcıda da saklanır. Bir sorun görürseniz temizleyip yeniden indirebilirsiniz.</p><button class="btn" data-act="onbellek">Önbelleği temizle</button>`;
+  $('#a-fs').onchange=e=>{LS.koy('fs',+e.target.value);kabuk();tost('Yazı boyutu değişti.')}}
+
+/* ============================================================
+   8) YÖNETİM PANELİ
+   ============================================================ */
+const kul=(uid,ad)=>uid?`<a href="${esc(url('Özel:Katkılar',{u:uid,ad}))}">${esc(ad)}</a>`:esc(ad);
+const tabloYap=(b,r)=>`<div class="tb"><table class="lis gen"><tr>${b.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${b.length}" class="mut">Kayıt yok.</td></tr>`}</table></div>`;
+const PANEL={
+ ozet:['Özet',async()=>{const bas=new Date();bas.setHours(0,0,0,0);const c=q=>F_.getCountFromServer(q).then(x=>x.data().count);
+   const [u,b,g]=await Promise.all([c(F_.query(K('uyeler'))),c(F_.query(K('uyeler'),F_.where('durum','==','bekliyor'))),c(F_.query(K('girisler'),F_.where('t','>=',F_.Timestamp.fromMillis(+bas))))]);
+   const k=(n,y,h)=>`<a class="kart" href="${esc(h)}"><b>${sayi(n)}</b>${y}</a>`,P=s=>url('Özel:Yönetim',{s});
+   return`<div class="kartlar">${k(maddeler().length,'madde','#/Özel:Tüm sayfalar')}${k(D.size,'resim','#/Özel:Dosyalar')}${k(u,'üye',P('uyeler'))}${k(b,'onay bekleyen',P('uyeler'))}${k(g,'bugünkü giriş',P('girisler'))}${k([...S.values()].filter(p=>p.silindi).length,'silinen sayfa',P('silinen'))}</div>${!tumu().length?'<h2>Viki henüz boş</h2><p>Örnek maddeleri ve yazım yardımını yükleyebilir veya yedekten aktarabilirsiniz.</p><button class="btn ana" data-act="ornek">Örnek içeriği yükle</button>':''}`}],
+ uyeler:['Üyeler',async()=>{const s=await F_.getDocs(K('uyeler')),l=s.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(b.durum==='bekliyor')-(a.durum==='bekliyor')||ms(b.sonGiris)-ms(a.sonGiris));
+   const sec=(o,v,n,u,k)=>`<select class="inp" data-uye="${esc(u.uid)}" data-alan="${n}" aria-label="${esc(u.ad)}: ${n==='rol'?'yetki':'durum'}" ${k?'disabled':''}>${Object.entries(o).map(([a,y])=>`<option value="${a}" ${a===v?'selected':''} ${a==='admin'&&!kokMu()?'disabled':''}>${y}</option>`).join('')}</select>`;
+   return`<input class="inp" id="uara" placeholder="Ad veya e-posta ile süz" aria-label="Üye süz" style="max-width:340px">`+tabloYap(['Kullanıcı','E-posta','Üyelik','Son giriş','Yetki','Durum'],l.map(u=>{const kk=KOK&&u.eposta===KOK,k=kk||u.uid===BEN.uid||(u.rol==='admin'&&!kokMu());return`<tr data-ara="${esc(duz(u.ad+' '+u.eposta))}"><td>${kul(u.uid,u.ad)}</td><td>${esc(u.eposta)}</td><td>${tarih(ms(u.kayit))}</td><td>${tarih(ms(u.sonGiris))}</td><td>${kk?'Ana yönetici':sec(ROL,u.rol,'rol',u,k)}</td><td>${sec(DURUM,u.durum,'durum',u,k)}</td></tr>`}))+'<p class="mut kck">Üye: yazar ve düzenler. Editör: ayrıca siler, geri getirir, sayfa korur. Yönetici: ayrıca bu paneli kullanır. Yöneticiliği yalnızca ana yönetici verebilir.</p>'}],
+ girisler:['Giriş kayıtları',async()=>{const s=await F_.getDocs(F_.query(K('girisler'),F_.orderBy('t','desc'),F_.limit(200)));
+   return tabloYap(['Tarih','Kullanıcı','E-posta','Tür','IP adresi','Konum','Cihaz'],s.docs.map(d=>{const g=d.data();return`<tr><td>${tarih(ms(g.t))}</td><td>${kul(g.uid,g.ad)}</td><td>${esc(g.eposta)}</td><td>${{giris:'Giriş',kayit:'Üye oldu',devam:'Açık oturum'}[g.tur]||''}</td><td>${esc(g.ip||'alınamadı')}</td><td>${esc(g.yer||'–')}</td><td>${esc(g.cihaz)}</td></tr>`}))+'<p class="mut kck">Son 200 kayıt. Açık oturumla gelenler günde bir kez yazılır. IP adresini üyenin tarayıcısı bildirir, kesin kanıt sayılmaz.</p><button class="btn sil" data-act="girissil">90 günden eski kayıtları sil</button>'}],
+ silinen:['Silinen sayfalar',async()=>{const l=[...S.values()].filter(p=>p.silindi).sort((a,b)=>b.silindi-a.silindi);return tabloYap(['Sayfa','Silinme','Silen',''],l.map(p=>`<tr><td><b>${esc(p.ad)}</b></td><td>${tarih(p.silindi)}</td><td>${esc(p.silen||'')}</td><td><button class="btn" data-act="geri" data-ad="${esc(p.ad)}">Geri getir</button>${yoneticiMi()?` <button class="btn sil" data-act="kalici" data-ad="${esc(p.ad)}">Kalıcı sil</button>`:''}</td></tr>`))}],
+ ayar:['Ayarlar',async()=>{const a=ayar();return`<form id="af" style="max-width:600px"><label>Viki adı<input class="inp" id="a-site" maxlength="40" value="${esc(a.site)}"></label><label>Günün maddesi (boşsa her gün değişir)<input class="inp" id="a-secme" list="maddel" value="${esc(a.secme||'')}"></label><datalist id="maddel">${maddeler().map(p=>`<option value="${esc(p.ad)}">`).join('')}</datalist><label>Duyuru (ana sayfada görünür)<input class="inp" id="a-duyuru" maxlength="300" value="${esc(a.duyuru||'')}"></label><label>Vikiyi kim okuyabilsin?<select class="inp" id="a-okuma"><option value="herkes">Herkes</option><option value="uye" ${a.okuma==='uye'?'selected':''}>Yalnızca üyeler</option></select></label><label><input type="checkbox" id="a-kayit" ${a.kayit?'checked':''}> Yeni üye kaydı açık</label><label><input type="checkbox" id="a-onay" ${a.onay?'checked':''}> Yeni üyeler yönetici onayı beklesin</label><button class="btn ana">Ayarları kaydet</button></form>`}],
+ yedek:['Yedek',async()=>{let yerel=0;try{if((await indexedDB.databases()).some(d=>d.name==='bbviki'))yerel=(await eskiOku()).sayfalar.length}catch{}
+   return`${yerel?`<div class="uyari"><p>Bu tarayıcıda eski yerel vikiden ${yerel} sayfa var.</p><button class="btn ana" data-act="yerelaktar">Firebase’e aktar</button></div>`:''}<h2>Yedek al</h2><p>Güncel yedek sayfaların son hâlini ve resimleri içerir. Tam yedek bütün eski sürümleri de indirir ve Firebase okuma kotasından her sürüm için iki okuma harcar.</p><p class="row"><button class="btn ana" data-act="yedekal">Güncel yedeği indir</button><button class="btn" data-act="yedekal" data-tam="1">Tam yedeği indir</button></p><h2>Yedekten yükle</h2><p>Yedekteki sayfalar vikiye eklenir. Aynı adlı sayfaya yedekteki metin yeni sürüm olarak yazılır, hiçbir şey silinmez. Eski yerel sürümün yedekleri de kullanılabilir.</p><button class="btn" data-act="yedekyukle">Yedek dosyası seç</button>`}]
+};
+async function panel(o){
+  if(!editorMi()){ic.innerHTML=baslik('Yönetim paneli')+`<p>Bu sayfayı yalnızca editörler ve yöneticiler görebilir.</p>${BEN?kokAday()?'<a class="btn ana" href="#/Özel:Hesabım">E-postanızı doğrulayın</a>':'':GIRISB}`;return}
+  const l=yoneticiMi()?Object.keys(PANEL):['silinen'],s=l.includes(o.get('s'))?o.get('s'):l[0],n=YON;
+  ic.innerHTML=baslik('Yönetim paneli')+`<div class="sek">${l.map(k=>`<a class="${k===s?'on':''}" href="${esc(url('Özel:Yönetim',{s:k}))}">${PANEL[k][0]}</a>`).join('')}</div><div id="pn"><p class="mut">Yükleniyor…</p></div>`;
+  let h;try{h=await PANEL[s][1]()}catch(x){console.warn(x);h=`<p class="eksi">${esc(hata(x))}</p>`}if(n!==YON)return;$('#pn').innerHTML=h;
+  if($('#uara'))$('#uara').oninput=e=>{const f=duz(e.target.value.trim());document.querySelectorAll('[data-ara]').forEach(r=>r.hidden=!r.dataset.ara.includes(f))};
+  document.querySelectorAll('[data-uye]').forEach(x=>{let eski=x.value;x.onchange=async()=>{x.disabled=true;try{await F_.updateDoc(R('uyeler',x.dataset.uye),{[x.dataset.alan]:x.value});eski=x.value;tost('Üye güncellendi.')}catch(e){x.value=eski;tost(hata(e))}x.disabled=false}});
+  if($('#af'))$('#af').onsubmit=async e=>{e.preventDefault();try{await F_.setDoc(R('ayar','genel'),{site:$('#a-site').value.trim()||'Bb Viki',secme:$('#a-secme').value.trim(),duyuru:$('#a-duyuru').value.trim(),okuma:$('#a-okuma').value,kayit:$('#a-kayit').checked,onay:$('#a-onay').checked});tost('Ayarlar kaydedildi.')}catch(x){tost(hata(x))}}}
+async function katkilar(o){const u=o.get('u')||'',n=YON,b=baslik(`Katkılar: ${esc(o.get('ad')||'')}`);ic.innerHTML=b+'<p class="mut">Yükleniyor…</p>';
+  try{const s=await F_.getDocs(F_.query(K('surumler'),F_.where('uid','==',u)));if(n!==YON)return;
+    const l=s.docs.map(surumCoz).filter(x=>PID.has(x.pid)&&var_(PID.get(x.pid))).sort((a,b)=>b.t-a.t);ic.innerHTML=b+`<p>${sayi(l.length)} düzenleme</p>`+degListe(l.slice(0,300))}catch(x){if(n===YON)ic.innerHTML=b+`<p class="eksi">${esc(hata(x))}</p>`}}
+
+/* ---------- Yedek ve aktarma ---------- */
+function eskiOku(){return new Promise((ok,no)=>{const r=indexedDB.open('bbviki');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result;if(!d.objectStoreNames.contains('sayfalar')){d.close();return ok({sayfalar:[],dosyalar:[]})}
+  const t=d.transaction(['sayfalar','dosyalar']),a=t.objectStore('sayfalar').getAll(),b=t.objectStore('dosyalar').getAll();t.oncomplete=()=>{d.close();ok(temizYedek({tur:'bbviki',sayfalar:a.result,dosyalar:b.result}))};t.onerror=()=>no(t.error)}})}
+async function iceAktar(y){ // yedeği Firestore'a ekler; geçmiş korunur
+  let ek=0,gn=0,atla=0,i=0;const TS=t=>F_.Timestamp.fromMillis(t),top=y.dosyalar.length+y.sayfalar.length,bil=()=>tost(`Aktarılıyor… ${++i} / ${top}`,1);
+  for(const f of y.dosyalar){bil();if(D.has(f.ad)||DYOK.has(f.ad)||f.ad.length>200||/[\[\]{}|#<>]/.test(f.ad)){atla++;continue}
+    const veri=f.veri.length>950000?await kucult(f.veri).catch(()=>null):f.veri;if(!veri){atla++;continue}const b=F_.writeBatch(fs);
+    b.set(R('dosyalar',dKey(f.ad)),{ad:f.ad,t:TS(f.t),uid:'',kim:f.kim.slice(0,60),boy:veri.length,yok:false,g:simdi()});b.set(R('dosyaveri',dKey(f.ad)),{veri});await b.commit();VERI.set(f.ad,veri);D.set(f.ad,{ad:f.ad,t:f.t,uid:'',kim:f.kim,boy:veri.length,yok:false,g:0})}
+  for(const p of y.sayfalar){bil();const ad=norm(p.ad),sn=p.surum.at(-1),v=S.get(ad);if(p.silindi||!gecerli(ad)||v?.silindi||sn.metin.length>400000){atla++;continue}
+    if(v){if(v.metin===sn.metin)atla++;else{await kaydet(ad,sn.metin,'Yedekten yüklendi');gn++}continue}
+    const pid=yeniKimlik('sayfalar'),L=p.surum.filter(s=>s.metin.length<=400000);let b=F_.writeBatch(fs),n=0,boy=0,once=null,om=0;
+    for(const s of L){const sid=yeniKimlik('surumler');b.set(R('surumler',sid),{pid,ad,t:TS(s.t),uid:'',kim:s.kim.slice(0,60),ozet:s.ozet.slice(0,300),kucuk:s.kucuk,boy:s.metin.length,fark:s.metin.length-om,once});b.set(R('surummetin',sid),{pid,metin:s.metin});
+      once=sid;om=s.metin.length;n+=2;boy+=s.metin.length*2;if(n>=200||boy>4e6){await b.commit();b=F_.writeBatch(fs);n=boy=0}}
+    const k={ad,metin:sn.metin,surum:once,n:L.length,koruma:'',silindi:null,yok:false,uid:'',kim:sn.kim.slice(0,60),ozet:sn.ozet.slice(0,300),kucuk:sn.kucuk};
+    b.set(R('sayfalar',pid),{...k,t:TS(sn.t),olus:TS(L[0].t),g:simdi()});b.set(R('adlar',adKey(ad)),{pid,ad});await b.commit();uygula([{...k,pid,silindi:0,t:sn.t,olus:L[0].t,g:0}]);ek++}
+  return`${ek} sayfa eklendi${gn?`, ${gn} sayfa güncellendi`:''}${atla?`, ${atla} kayıt atlandı (zaten var veya aktarılamıyor)`:''}.`}
+async function yedekTopla(tam){
+  const dosyalar=[];for(const f of D.values())dosyalar.push({ad:f.ad,veri:await veriAl(f.ad),t:f.t,kim:f.kim});
+  const s={};if(tam){const [a,b]=await Promise.all([F_.getDocs(K('surumler')),F_.getDocs(K('surummetin'))]),m=new Map(b.docs.map(d=>[d.id,d.data().metin]));
+    a.docs.map(surumCoz).forEach(v=>{if(m.has(v.id))(s[v.pid]??=[]).push({id:v.id,t:v.t,kim:v.kim,ozet:v.ozet,kucuk:v.kucuk,metin:m.get(v.id)})})}
+  const sayfalar=[...S.values()].filter(p=>tam||!p.silindi).map(p=>({ad:p.ad,silindi:p.silindi||0,surum:tam&&s[p.pid]?s[p.pid].sort((a,b)=>a.t-b.t||(a.id===p.surum?1:b.id===p.surum?-1:0)):[{id:p.surum,t:p.t,kim:p.kim,ozet:p.ozet,kucuk:p.kucuk,metin:p.metin}]}));
+  return{tur:'bbviki',surum:2,tarih:new Date().toISOString(),sayfalar,dosyalar}}
+
+/* ============================================================
+   9) KURULUM VE AÇILIŞ
+   ============================================================ */
+const kuralMetni=e=>$('#kurallar').textContent.trim().replaceAll('YONETICI_EPOSTA',e);
+const KURALADIM='<button type="button" class="btn ana" data-act="kuralkopya">Kuralları kopyala</button>';
+const epostaMi=e=>/^[^\s@'"\\]+@[^\s@'"\\]+\.[^\s@'"\\]+$/.test(e);
+function kurulum(){ic.innerHTML=baslik('Firebase kurulumu')+`<div class="mw"><p>Viki verileri kendi Firebase projenizde duracak. Kurulum birkaç dakika sürer.</p><form id="kf"><ol>
+  <li>Yönetici olacak kişinin e-postasını yazın. Kurallar bu adrese göre hazırlanır.<br><input class="inp" id="kfe" type="email" required autocomplete="email" aria-label="Yönetici e-postası" placeholder="Yönetici e-postası" style="max-width:380px;margin:8px 0"></li>
+  <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a>’da yeni bir proje açın.</li>
+  <li><b>Authentication</b> bölümünde “Get started” deyin, <b>Email/Password</b> yöntemini etkinleştirin.</li>
+  <li><b>Firestore Database</b> bölümünde veritabanını <b>production mode</b> ile oluşturun.</li>
+  <li>Firestore’un <b>Rules</b> sekmesindeki her şeyi silin, aşağıdaki düğmeyle kopyaladığınız kuralları yapıştırıp <b>Publish</b> deyin.<br><span style="display:block;margin:8px 0">${KURALADIM}</span></li>
+  <li>Proje ayarlarında bir <b>Web uygulaması</b> ekleyin ve verilen <code>firebaseConfig</code> kodunu buraya yapıştırın.<textarea class="inp" id="kfm" rows="9" required aria-label="firebaseConfig kodu" placeholder='const firebaseConfig = {\n  apiKey: "...",\n  authDomain: "...",\n  projectId: "...",\n  ...\n};' style="font-family:Consolas,monospace;margin-top:8px"></textarea></li></ol>
+  <p class="eksi" id="kfh" role="alert"></p><button class="btn ana">Bağlan</button></form>
+  <p class="mut">Buraya yazdıklarınız yalnızca bu tarayıcıda geçerlidir. Siteyi başkalarına açmadan önce aynı değerleri HTML dosyasındaki <code>FIREBASE_AYAR</code> bölümüne de yazın.</p></div>`;
+  $('#kf').onsubmit=e=>{e.preventDefault();const t=$('#kfm').value,c={};for(const k of Object.keys(FIREBASE_AYAR)){const m=k!=='yonetici'&&t.match(new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`));if(m)c[k]=m[1]}
+    if(!c.apiKey||!c.projectId){$('#kfh').textContent='apiKey ve projectId bulunamadı. Kodun tamamını yapıştırdığınızdan emin olun.';return}c.authDomain??=c.projectId+'.firebaseapp.com';c.yonetici=$('#kfe').value.trim().toLowerCase();LS.koy('firebase',c);location.reload()}}
+let KURALSIZ=false;
+function kuralEkrani(){if(KURALSIZ&&$('#kuralek'))return;KURALSIZ=true;HAZIR=true;ic.innerHTML=baslik('Firestore kuralları eksik')+`<p id="kuralek">Firebase bağlantısı çalışıyor ama veritabanı okumaya izin vermiyor. Güvenlik kuralları yüklenmemiş veya eski olabilir.</p><ol>${KOK?'':'<li>Yönetici olacak kişinin e-postasını yazın. Kurallar bu adrese göre hazırlanır.<br><input class="inp" id="kfe" type="email" autocomplete="email" aria-label="Yönetici e-postası" placeholder="Yönetici e-postası" style="max-width:380px;margin:8px 0"></li>'}<li>Aşağıdaki düğmeyle kuralları kopyalayın.</li><li>Firebase Console’da <b>Firestore Database</b>, <b>Rules</b> sekmesini açın, oradaki her şeyi silip yapıştırın.</li><li><b>Publish</b> deyin ve bir dakika sonra bu sayfayı yenileyin.</li></ol><p class="eksi" id="kfh" role="alert"></p><p class="row">${KURALADIM}<button class="btn" data-act="yenile">Sayfayı yenile</button>${FIREBASE_AYAR.apiKey?'':'<button class="btn" data-act="ayarsil">Başka proje bağla</button>'}</p>`}
+let BASLADI=false;
+(async()=>{
+  document.documentElement.dataset.theme=LS.al('tema',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const cfg=FIREBASE_AYAR.apiKey?FIREBASE_AYAR:LS.al('firebase',null);if(!cfg)return kurulum();KOK=(cfg.yonetici||LS.al('yonetici','')||LS.al('firebase',null)?.yonetici||'').trim().toLowerCase();
+  try{await DB.ac('bbviki-fb-'+cfg.projectId);const [a,b]=await Promise.all([DB.hepsi('sayfalar'),DB.hepsi('dosyalar')]);YOKLAR=a.filter(p=>p.yok);uygula(a.filter(p=>!p.yok));b.forEach(f=>f.yok?DYOK.add(f.ad):D.set(f.ad,f))}catch{DB.d=null}
+  AYAR=LS.al('sonayar.'+cfg.projectId,{});HAZIR=S.size>0&&AYAR.okuma!=='uye';git();
+  try{const [app,a,f]=await Promise.all(['app','auth','firestore'].map(x=>import(SDK+`firebase-${x}.js`)));A_=a;F_=f;const {yonetici,...c}=cfg,u=app.initializeApp(c);auth=a.getAuth(u);fs=f.getFirestore(u);auth.languageCode='tr'}
+  catch(x){console.warn(x);auth=fs=null;if(HAZIR)tost('Çevrimdışısınız. Kayıtlı sayfaları okuyabilirsiniz, düzenleme kapalı.');else ic.innerHTML=baslik('Firebase’e bağlanılamadı')+`<p>${esc(hata(x))}</p><p>İnternet bağlantınızı ve Firebase ayarınızı denetleyip yeniden deneyin.</p><p class="row"><button class="btn ana" data-act="yenile">Yeniden dene</button>${FIREBASE_AYAR.apiKey?'':'<button class="btn" data-act="ayarsil">Ayarı yeniden gir</button>'}</p>`;return}
+  setTimeout(()=>{if(!HAZIR&&!KURALSIZ)ic.innerHTML=baslik('Veritabanına ulaşılamıyor')+'<p>Firebase yanıt vermedi. Firebase Console’da <b>Firestore Database</b> bölümünde veritabanının oluşturulduğunu ve internet bağlantınızı denetleyin.</p><button class="btn ana" data-act="yenile">Yeniden dene</button>'},15000);
+  let ilkAyar;const ayarGeldi=new Promise(r=>ilkAyar=r);
+  F_.onSnapshot(R('ayar','genel'),d=>{const e=JSON.stringify(AYAR);AYAR=d.data()||{};LS.koy('sonayar.'+cfg.projectId,AYAR);ilkAyar();if(BASLADI&&e!==JSON.stringify(AYAR)){kabuk();dinle();tazele(null)}},x=>{console.warn(x);if(x.code==='permission-denied')kuralEkrani();ilkAyar()});
+  await new Promise(ok=>{let ilk=true;A_.onAuthStateChanged(auth,async u=>{if(!kayitSuruyor)await Promise.race([benIzle(u),new Promise(r=>setTimeout(r,8000))]);if(ilk){ilk=false;ok()}})});
+  await ayarGeldi;if(KURALSIZ)return;BASLADI=true;kabuk();dinle();tazele(null);
+  if(BEN&&!BEN.ad&&!$('#dlg').open)EYLEM.adsec()
+})();
+</script>
+</body>
+</html>
