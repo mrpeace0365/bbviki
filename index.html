@@ -644,9 +644,10 @@ function dizin(){if(I)return I;const kat=new Map(),geri=new Map(),dos=new Map(),
 const tumu=()=>[...S.values()].filter(p=>!p.silindi);
 const maddeler=()=>tumu().filter(p=>!uzay(p.ad)&&!bilgi(p).yon);
 function ara(q,n=999){const f=duz(q.trim());if(!f)return[];const ks=f.split(/\s+/),r=[];
-  for(const p of tumu()){const a=duz(p.ad),b=bilgi(p),d=a===f?100:a.startsWith(f)?60:a.includes(f)?40:0;b.ara??=duz(b.duz);
+  for(const p of tumu()){const a=duz(p.ad),b=bilgi(p),d=a===f?100:a.startsWith(f)?60:a.includes(f)?40:0;
+    if(b.yon){const h=var_(b.yon);if(h&&d&&!bilgi(h).yon)r.push({p:h,d:d-5});continue}b.ara??=duz(b.duz);
     if(d||ks.every(k=>a.includes(k)||b.ara.includes(k)))r.push({p,d:d+(uzay(p.ad)?-30:0)+ks.reduce((t,k)=>t+(a.includes(k)?8:0)+Math.min(5,b.ara.split(k).length-1),0)})}
-  return r.sort((x,y)=>y.d-x.d||trsira(x.p.ad,y.p.ad)).slice(0,n)}
+  const g=new Set;return r.sort((x,y)=>y.d-x.d||trsira(x.p.ad,y.p.ad)).filter(x=>!g.has(x.p.ad)&&g.add(x.p.ad)).slice(0,n)}
 function kesit(p,q){const b=bilgi(p),ks=duz(q).split(/\s+/).filter(Boolean),kel=b.duz.split(/\s+/),i=Math.max(0,kel.findIndex(w=>ks.some(k=>duz(w).includes(k))));
   return (i>8?'… ':'')+kel.slice(Math.max(0,i-8),i+26).map(w=>ks.some(k=>duz(w).includes(k))?`<mark>${esc(w)}</mark>`:esc(w)).join(' ')+' …'}
 
@@ -729,15 +730,15 @@ function anasayfa(){
   $('#yf').onsubmit=e=>{e.preventDefault();olustur($('#yad').value)}}
 function olustur(v){const t=norm(v);if(!gecerli(t))return tost('Bu başlık kullanılamaz. [ ] { } | # < > karakterlerini çıkarın.');location.hash=var_(t)?url(t):url(t,{a:'duzenle'})}
 function sonSayfalar(n,izl){ // sayfaların son hâlinden, ek okuma yapmadan
-  const a=tumu().filter(p=>!izl||izl.includes(p.ad)||izl.includes(norm(p.ad.replace(/^Tartışma:/,'')))).sort((x,y)=>y.t-x.t).slice(0,n);
+  const a=tumu().filter(p=>!bilgi(p).yon).filter(p=>!izl||izl.includes(p.ad)||izl.includes(norm(p.ad.replace(/^Tartışma:/,'')))).sort((x,y)=>y.t-x.t).slice(0,n);
   return a.length?`<ul class="dz">${a.map(p=>`<li>${bag(p.ad)} <span class="mut kck">${kul(p.uid,p.kim)}, ${tarih(p.t)}${izl&&p.ozet?` <i>(${esc(p.ozet)})</i>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Gösterilecek değişiklik yok.</p>'}
 function degListe(a){let g='';return a.map(s=>{const ad=PID.get(s.pid)||s.ad,x=gun(s.t),b=x!==g?`${g?'</ul>':''}<h2>${x}</h2><ul class="dz">`:'';g=x;
     return b+`<li>${saat(s.t)} · ${s.once?`<a href="${esc(url(ad,{a:'fark',e:s.once,y:s.id}))}">fark</a>`:'<b>yeni</b>'} · ${bag(ad)} · ${dy(s.fark)} · ${kul(s.uid,s.kim)} ${s.ozet?`<i>(${esc(s.ozet)})</i>`:''}</li>`}).join('')+(g?'</ul>':'<p class="mut">Gösterilecek değişiklik yok.</p>')}
 
 /* ---------- Özel sayfalar ---------- */
 const OZEL={
- 'Tüm sayfalar'(o){const u=o.get('u')||'',l=tumu().filter(p=>uzay(p.ad)===u).map(p=>p.ad);
-  ic.innerHTML=baslik('Tüm sayfalar')+`<div class="etk" style="margin:14px 0 22px">${['','Kategori','Şablon','Tartışma','Yardım'].map(x=>`<a href="${esc(url('Özel:Tüm sayfalar',x?{u:x}:0))}" ${x===u?'style="border-color:var(--turq);font-weight:700"':''}>${x||'Maddeler'}</a>`).join('')}</div>`+(l.length?harfli(l,u?adsiz:undefined):'<p class="mut">Bu türde sayfa yok.</p>')},
+ 'Tüm sayfalar'(o){const u=o.get('u')||'',yon=u==='yon',l=tumu().filter(p=>yon?!!bilgi(p).yon:uzay(p.ad)===u&&!bilgi(p).yon).map(p=>p.ad);
+  ic.innerHTML=baslik('Tüm sayfalar')+`<div class="etk" style="margin:14px 0 22px">${['','Kategori','Şablon','Tartışma','Yardım','yon'].map(x=>`<a href="${esc(url('Özel:Tüm sayfalar',x?{u:x}:0))}" ${x===u?'style="border-color:var(--turq);font-weight:700"':''}>${x==='yon'?'Yönlendirmeler':x||'Maddeler'}</a>`).join('')}</div>`+(yon?`<p>Bir maddenin adını değiştirince eski adda kalan, okuyanı yeni ada götüren sayfalar. Madde sayısına katılmaz.</p><ul class="dz">${l.sort(trsira).map(x=>`<li><a href="${esc(url(x,{yonsuz:1}))}">${esc(x)}</a> → ${bag(bilgi(var_(x)).yon)}${editorMi()&&!engel(x)?` <button class="btn sil" data-act="yonsil" data-ad="${esc(x)}">Sil</button>`:''}</li>`).join('')||'<li class="mut">Yönlendirme yok.</li>'}</ul>`:l.length?harfli(l,u?adsiz:undefined):'<p class="mut">Bu türde sayfa yok.</p>')},
  'Kategoriler'(){const k=new Set([...dizin().kat.keys(),...tumu().map(p=>p.ad).filter(x=>uzay(x)==='Kategori')]);ic.innerHTML=baslik('Kategoriler')+`<p>Bir sayfayı kategoriye eklemek için metnin sonuna <code>[[Kategori:Ad]]</code> yazın.</p><div class="etk">${[...k].sort(trsira).map(x=>`<a href="${esc(url(x))}">${esc(adsiz(x))} <b>${(dizin().kat.get(x)||[]).length}</b></a>`).join('')}</div>`},
  'Rastgele'(){const m=maddeler();location.replace(m.length?url(m[Math.floor(Math.random()*m.length)].ad):'#/')},
  async 'Son değişiklikler'(){const n=YON,b=baslik('Son değişiklikler');ic.innerHTML=b+'<p class="mut">Yükleniyor…</p>';
@@ -881,7 +882,7 @@ const EYLEM={
     for(let i=0;i<s.docs.length;i+=200){const b=F_.writeBatch(fs);s.docs.slice(i,i+200).forEach(x=>{b.delete(R('surummetin',x.id));b.delete(R('surumler',x.id))});await b.commit()}
     uygula([{...p,yok:true}]);tost('Sayfa kalıcı olarak silindi.');git()},
   async dondur(e,d){if(!await sor('Bu sürüme dönülsün mü?',`<p>${tarih(+d.t)} tarihli metin güncel sürüm olacak. Aradaki sürümler geçmişte kalır.</p>`,'Döndür'))return;await kaydet(d.ad,await metinAl(d.id),`${tarih(+d.t)} sürümüne döndürüldü`);location.hash=url(d.ad);tost('Sayfa döndürüldü.')},
-  async tasi(e,d){e.closest('details').open=false;const r=await sor('Sayfanın adını değiştir',`<label>Yeni ad<input class="inp" name="ad" required maxlength="200" value="${esc(d.ad)}"></label><label><input type="checkbox" name="y" checked> Eski addan yenisine yönlendirme bırak</label>`,'Değiştir');if(!r)return;const y=norm(r.get('ad'));
+  async tasi(e,d){e.closest('details').open=false;const r=await sor('Sayfanın adını değiştir',`<label>Yeni ad<input class="inp" name="ad" required maxlength="200" value="${esc(d.ad)}"></label><label><input type="checkbox" name="y"> Eski addan yenisine yönlendirme bırak</label><p class="mut kck">Başka sayfalar veya paylaşılmış bağlantılar eski adı kullanıyorsa işaretleyin. Yönlendirmeler Tüm sayfalar &gt; Yönlendirmeler listesinde görünür.</p>`,'Değiştir');if(!r)return;const y=norm(r.get('ad'));
     if(y===d.ad)return;if(!gecerli(y))return tost('Bu başlık kullanılamaz.');
     const birak=r.get('y'),tasi=(a,b,yon)=>F_.runTransaction(fs,async tx=>{const p=await adBul(tx,a),h=await adBul(tx,b);if(!p||p.silindi)throw new Hata('Sayfa bulunamadı');
       if(h&&(h.silindi||bilgi(h).yon!==a))throw new Hata(h.silindi?'Bu adda silinmiş bir sayfa var':'Bu adda bir sayfa zaten var');
@@ -889,6 +890,11 @@ const EYLEM={
       if(h||yon){const pid=h?h.pid:yeniKimlik('sayfalar');L.push(surumYaz(tx,pid,a,h,`#YÖNLENDİR [[${b}]]`,'Yönlendirme',true));tx.set(R('adlar',adKey(a)),{pid,ad:a})}else tx.delete(R('adlar',adKey(a)));return L});
     uygula(await tasi(d.ad,y,birak));if(uzay(d.ad)!=='Tartışma'&&var_('Tartışma:'+d.ad)&&!S.has('Tartışma:'+y))try{uygula(await tasi('Tartışma:'+d.ad,'Tartışma:'+y,false))}catch(x){console.warn(x)}
     location.hash=url(y);tost('Sayfanın adı değişti.')},
+  async yonsil(e,d){if(!await sor('Yönlendirme silinsin mi?',`<p><b>${esc(d.ad)}</b> yönlendirmesi silinecek. Asıl madde etkilenmez.</p>`,'Sil'))return;
+    let p=S.get(d.ad);await F_.updateDoc(R('sayfalar',p.pid),{silindi:simdi(),silen:BEN.ad,metin:'',g:simdi()});p={...p,silindi:Date.now(),silen:BEN.ad,metin:'',g:0};uygula([p]);
+    if(yoneticiMi()){const s=await F_.getDocs(F_.query(K('surumler'),F_.where('pid','==',p.pid)));const b0=F_.writeBatch(fs);b0.update(R('sayfalar',p.pid),{yok:true,metin:'',g:simdi()});b0.delete(R('adlar',adKey(p.ad)));await b0.commit();
+      for(let i=0;i<s.docs.length;i+=200){const b=F_.writeBatch(fs);s.docs.slice(i,i+200).forEach(x=>{b.delete(R('surummetin',x.id));b.delete(R('surumler',x.id))});await b.commit()}uygula([{...p,yok:true}])}
+    tost('Yönlendirme silindi.');git()},
   async koru(e,d){e.closest('details').open=false;const p=var_(d.ad),r=await sor('Sayfa koruması',`<label>Kimler düzenleyebilsin?<select class="inp" name="k"><option value="">Bütün üyeler</option><option value="editor" ${p.koruma==='editor'?'selected':''}>Editörler ve yöneticiler</option>${yoneticiMi()?`<option value="admin" ${p.koruma==='admin'?'selected':''}>Yalnızca yöneticiler</option>`:''}</select></label>`,'Kaydet');if(!r)return;const k=r.get('k');await F_.updateDoc(R('sayfalar',p.pid),{koruma:k,g:simdi()});uygula([{...S.get(d.ad),koruma:k,g:0}]);git();tost('Koruma değişti.')},
   async ornek(e){e.disabled=true;try{tost(await iceAktar(ornekIcerik()))}finally{e.disabled=false}git()},
   async yerelaktar(e){e.disabled=true;try{tost(await iceAktar(await eskiOku()))}finally{e.disabled=false}},
