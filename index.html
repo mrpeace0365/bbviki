@@ -414,11 +414,15 @@ const buyuk=s=>s?s[0].toLocaleUpperCase('tr')+s.slice(1):s;
 const duz=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
 const trsira=(a,b)=>a.localeCompare(b,'tr');
 const UZAY=['Kategori','Şablon','Tartışma','Dosya','Yardım','Özel'];
-function norm(t){
+/* Başlıkta her kelimenin ilk harfi büyük (iPhone gibi içinde büyük harf olan kelimelere dokunulmaz) */
+const ilkBuyuk=t=>t.replace(/(^|[\s("“])(\p{Ll})([^\s("“]*)/gu,(m,a,h,k)=>/\p{Lu}/u.test(k)?m:a+h.toLocaleUpperCase('tr')+k);
+function mevcutAd(t){ // aynı başlık farklı büyük/küçük harfle varsa onu kullan
+  if(S.has(t))return t;const k=t.toLocaleLowerCase('tr');for(const a of S.keys())if(a.toLocaleLowerCase('tr')===k)return a;return ilkBuyuk(t)}
+function norm(t,yeni){
   t=String(t).replace(/_/g,' ').replace(/\s+/g,' ').trim().replace(/^:/,'').trim();
   const m=t.match(/^([^:]+):\s*(.+)$/);
-  if(m){const u=UZAY.find(x=>duz(x)===duz(m[1].trim()));if(u)return u+':'+(u==='Tartışma'?norm(m[2]):buyuk(m[2]))}
-  return buyuk(t)}
+  if(m){const u=UZAY.find(x=>duz(x)===duz(m[1].trim()));if(u)return u+':'+(u==='Tartışma'?norm(m[2],yeni):buyuk(m[2]))}
+  return yeni?ilkBuyuk(buyuk(t)):mevcutAd(buyuk(t))}
 const uzay=t=>{const i=t.indexOf(':');const u=i>0?t.slice(0,i):'';return UZAY.includes(u)?u:''};
 const adsiz=t=>uzay(t)?t.slice(t.indexOf(':')+1):t;
 const gecerli=t=>t&&t.length<=200&&!/[\[\]{}|#<>]/.test(t)&&!/^(Özel|Dosya):/.test(t)&&t!=='Ana Sayfa';
@@ -899,7 +903,7 @@ const EYLEM={
     for(let i=0;i<s.docs.length;i+=200){const b=F_.writeBatch(fs);s.docs.slice(i,i+200).forEach(x=>{b.delete(R('surummetin',x.id));b.delete(R('surumler',x.id))});await b.commit()}
     uygula([{...p,yok:true}]);tost('Sayfa kalıcı olarak silindi.');git()},
   async dondur(e,d){if(!await sor('Bu sürüme dönülsün mü?',`<p>${tarih(+d.t)} tarihli metin güncel sürüm olacak. Aradaki sürümler geçmişte kalır.</p>`,'Döndür'))return;await kaydet(d.ad,await metinAl(d.id),`${tarih(+d.t)} sürümüne döndürüldü`);location.hash=url(d.ad);tost('Sayfa döndürüldü.')},
-  async tasi(e,d){e.closest('details').open=false;const r=await sor('Sayfanın adını değiştir',`<label>Yeni ad<input class="inp" name="ad" required maxlength="200" value="${esc(d.ad)}"></label><label><input type="checkbox" name="y"> Eski addan yenisine yönlendirme bırak</label><p class="mut kck">Başka sayfalar veya paylaşılmış bağlantılar eski adı kullanıyorsa işaretleyin. Yönlendirmeler Tüm sayfalar &gt; Yönlendirmeler listesinde görünür.</p>`,'Değiştir');if(!r)return;const y=norm(r.get('ad'));
+  async tasi(e,d){e.closest('details').open=false;const r=await sor('Sayfanın adını değiştir',`<label>Yeni ad<input class="inp" name="ad" required maxlength="200" value="${esc(d.ad)}"></label><label><input type="checkbox" name="y"> Eski addan yenisine yönlendirme bırak</label><p class="mut kck">Başka sayfalar veya paylaşılmış bağlantılar eski adı kullanıyorsa işaretleyin. Yönlendirmeler Tüm sayfalar &gt; Yönlendirmeler listesinde görünür.</p>`,'Değiştir');if(!r)return;const y=norm(r.get('ad'),1);
     if(y===d.ad)return;if(!gecerli(y))return tost('Bu başlık kullanılamaz.');
     const birak=r.get('y'),tasi=(a,b,yon)=>F_.runTransaction(fs,async tx=>{const p=await adBul(tx,a),h=await adBul(tx,b);if(!p||p.silindi)throw new Hata('Sayfa bulunamadı');
       if(h&&(h.silindi||bilgi(h).yon!==a))throw new Hata(h.silindi?'Bu adda silinmiş bir sayfa var':'Bu adda bir sayfa zaten var');
