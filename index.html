@@ -343,6 +343,16 @@ service cloud.firestore {
       allow read, delete: if yonetici();
     }
 
+    // ---- Okunma sayaçları: herkes bir artırabilir, yalnızca yönetici görür ----
+    match /okumalar/{pid} {
+      allow read: if yonetici();
+      allow create, update: if okur()
+        && exists(/databases/$(db)/documents/sayfalar/$(pid))
+        && request.resource.data.keys().hasOnly(['n', 'son'])
+        && request.resource.data.son == request.time
+        && request.resource.data.n == (resource == null ? 1 : resource.data.n + 1);
+    }
+
     match /ayar/{belge} {
       allow read: if true;
       allow write: if yonetici();
@@ -684,11 +694,18 @@ function sekme(ad,on){
 function icindekiler(icd){$('#icindekiler').innerHTML=icd.length>1?'<h3>İçindekiler</h3>'+icd.map(x=>`<a class="l${x.n}" href="#" data-git="${x.id}">${x.y}</a>`).join(''):''}
 const katlar=k=>k.length?`<div class="katlar"><b>Kategoriler:</b> ${k.map(x=>bag(x,adsiz(x))).join('')}</div>`:'';
 
+/* Okunma sayacı: aynı cihazdan bir madde günde bir kez sayılır */
+function okumaSay(p){
+  if(!fs||!navigator.onLine||!okurMu())return;
+  const bugun=new Date().toDateString();let k=LS.al('okundu',{});if(k.gun!==bugun)k={gun:bugun,l:[]};
+  if(k.l.includes(p.pid))return;k.l.push(p.pid);LS.koy('okundu',k);
+  F_.setDoc(R('okumalar',p.pid),{n:F_.increment(1),son:simdi()},{merge:true}).catch(x=>console.warn('Okunma sayılamadı',x))}
 function oku(ad,o){
   let p=var_(ad),from='';
   if(o.get('s')&&p)return eskiSurum(ad,o.get('s'));
   if(p&&bilgi(p).yon&&!o.get('yonsuz')){const h=bilgi(p).yon;if(var_(h)&&!bilgi(var_(h)).yon){from=ad;ad=h;p=var_(h)}}
   simdiki=ad;const u=uzay(ad);
+  if(p&&!['Tartışma','Şablon','Kategori'].includes(u)&&!bilgi(p).yon)okumaSay(p);
   if(!p){const sl=S.get(ad);ic.innerHTML=baslik(esc(ad))+sekme(ad,'oku')+(u==='Kategori'?katIc(ad):'')+`<p>${u==='Tartışma'?'Bu sayfada henüz tartışma yok.':u==='Kategori'?'Bu kategorinin açıklama metni yok.':sl?.silindi?'Bu sayfa silinmiş.':'Bu adda bir sayfa henüz yok.'}</p><div class="row">${u==='Tartışma'?`<button class="btn ana" data-act="konu" data-ad="${esc(ad)}">Yeni konu aç</button>`:`${sl?.silindi?'':`<a class="btn ana" href="${esc(url(ad,{a:'duzenle'}))}">Sayfayı oluştur</a>`}<a class="btn" href="${esc(url('Özel:Ara',{q:adsiz(ad)}))}">Benzerlerini ara</a>`}${sl?.silindi&&editorMi()?`<button class="btn" data-act="geri" data-ad="${esc(ad)}">Silinen sayfayı geri getir</button>`:''}</div>`;return}
   const r=cevir(p.metin,ad,{duzenle:u!=='Şablon'&&!engel(ad)});
   ic.innerHTML=baslik(esc(ad),u==='Tartışma'?`<button class="btn" data-act="konu" data-ad="${esc(ad)}">Yeni konu</button>`:'')+sekme(ad,'oku')
@@ -718,12 +735,12 @@ async function farkSayfa(ad,o){const p=var_(ad),n=YON;if(!p)return oku(ad,new UR
 /* ---------- Ana sayfa ---------- */
 function anasayfa(){
   const m=maddeler(),uy=m.filter(p=>bilgi(p).giris.length>80).sort((a,b)=>trsira(a.ad,b.ad)),d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
-  const sec=ayar().secme,g=(sec&&var_(norm(sec)))||uy[n%(uy.length||1)],r=g&&[...bilgi(g).dos].map(x=>D.get(x)).find(Boolean),k=[...dizin().kat].sort((a,b)=>b[1].length-a[1].length).slice(0,14);
+  const sec=ayar().secme,g=(sec&&var_(norm(sec)))||uy[Math.floor((window.zar??=Math.random())*uy.length)],r=g&&[...bilgi(g).dos].map(x=>D.get(x)).find(Boolean),k=[...dizin().kat].sort((a,b)=>b[1].length-a[1].length).slice(0,14);
   const ozet=g?bilgi(g).giris:'';
   ic.innerHTML=`<div class="sel"><h1>${esc(ayar().site)}</h1><span class="mut">${sayi(m.length)} madde, ${sayi(D.size)} dosya, ${sayi(tumu().reduce((t,p)=>t+p.n,0))} sürüm</span></div>
   ${ayar().duyuru?`<div class="uyari"><b>Duyuru:</b> ${esc(ayar().duyuru)}</div>`:''}
   ${!tumu().length?`<div class="uyari"><p>Viki henüz boş.${yoneticiMi()?' Örnek maddeleri yükleyebilir veya ilk maddenizi yazabilirsiniz.':' İlk maddeyi siz yazabilirsiniz.'}</p>${yoneticiMi()?'<button class="btn ana" data-act="ornek">Örnek içeriği yükle</button>':BEN?kokAday()?'<a class="btn ana" href="#/Özel:Hesabım">E-postanızı doğrulayın</a>':'':GIRISB}</div>`:''}
-  ${g?`<section class="vit"><div class="gor">${r?`<img ${gor(r)} alt="">`:`<svg width="100%" height="100%" aria-hidden="true"><defs><pattern id="cini" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="#0d7f8c"/><g fill="#fff"><rect x="25" y="25" width="40" height="40"/><rect x="25" y="25" width="40" height="40" transform="rotate(45 45 45)"/></g><circle cx="45" cy="45" r="15" fill="#1b3f94"/><circle cx="45" cy="45" r="6" fill="#d1402f"/><g fill="#1b3f94"><circle r="13"/><circle cx="90" r="13"/><circle cy="90" r="13"/><circle cx="90" cy="90" r="13"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#cini)"/></svg>`}</div><div class="yz"><span>Günün maddesi</span><h2>${esc(g.ad)}</h2><p>${esc(ozet.length>300?ozet.slice(0,300).replace(/\s\S*$/,'')+' …':ozet)}</p><a class="btn" href="${esc(url(g.ad))}">Maddeyi oku</a></div></section>`:''}
+  ${g?`<section class="vit"><div class="gor">${r?`<img ${gor(r)} alt="">`:`<svg width="100%" height="100%" aria-hidden="true"><defs><pattern id="cini" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="#0d7f8c"/><g fill="#fff"><rect x="25" y="25" width="40" height="40"/><rect x="25" y="25" width="40" height="40" transform="rotate(45 45 45)"/></g><circle cx="45" cy="45" r="15" fill="#1b3f94"/><circle cx="45" cy="45" r="6" fill="#d1402f"/><g fill="#1b3f94"><circle r="13"/><circle cx="90" r="13"/><circle cy="90" r="13"/><circle cx="90" cy="90" r="13"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#cini)"/></svg>`}</div><div class="yz"><span>Rastgele madde</span><h2>${esc(g.ad)}</h2><p>${esc(ozet.length>300?ozet.slice(0,300).replace(/\s\S*$/,'')+' …':ozet)}</p><a class="btn" href="${esc(url(g.ad))}">Maddeyi oku</a></div></section>`:''}
   <div class="izg"><section><h2>Yeni madde oluştur</h2><form id="yf" class="row"><input class="inp" id="yad" style="flex:1 1 170px" placeholder="Madde başlığı" aria-label="Madde başlığı" required maxlength="200"><button class="btn ana">Oluştur</button></form><p class="mut">Nasıl yazılacağını bilmiyorsanız ${bag('Yardım:Biçimlendirme','yazım yardımına')} bakın.${BEN?'':' Yazmak için üye girişi gerekir.'}</p></section>
   <section><h2>Son değişiklikler</h2>${sonSayfalar(5)}<p><a href="#/Özel:Son değişiklikler">Tümünü gör</a></p></section>
   <section><h2>Kategoriler</h2><div class="etk">${k.map(([x,l])=>`<a href="${esc(url(x))}">${esc(adsiz(x))} <b>${l.length}</b></a>`).join('')||'<span class="mut">Henüz kategori yok.</span>'}</div></section></div>`;
@@ -1251,6 +1268,8 @@ const PANEL={
    return tabloYap(['Tarih','Kullanıcı','E-posta','Tür','IP adresi','Konum','Cihaz'],s.docs.map(d=>{const g=d.data();return`<tr><td>${tarih(ms(g.t))}</td><td>${kul(g.uid,g.ad)}</td><td>${esc(g.eposta)}</td><td>${{giris:'Giriş',kayit:'Üye oldu',devam:'Açık oturum'}[g.tur]||''}</td><td>${esc(g.ip||'alınamadı')}</td><td>${esc(g.yer||'–')}</td><td>${esc(g.cihaz)}</td></tr>`}))+'<p class="mut kck">Son 200 kayıt. Açık oturumla gelenler günde bir kez yazılır. IP adresini üyenin tarayıcısı bildirir, kesin kanıt sayılmaz.</p><button class="btn sil" data-act="girissil">90 günden eski kayıtları sil</button>'}],
  silinen:['Silinen sayfalar',async()=>{const l=[...S.values()].filter(p=>p.silindi).sort((a,b)=>b.silindi-a.silindi);return tabloYap(['Sayfa','Silinme','Silen',''],l.map(p=>`<tr><td><b>${esc(p.ad)}</b></td><td>${tarih(p.silindi)}</td><td>${esc(p.silen||'')}</td><td><button class="btn" data-act="geri" data-ad="${esc(p.ad)}">Geri getir</button>${yoneticiMi()?` <button class="btn sil" data-act="kalici" data-ad="${esc(p.ad)}">Kalıcı sil</button>`:''}</td></tr>`))}],
  ayar:['Ayarlar',async()=>{const a=ayar();return`<form id="af" style="max-width:600px"><label>Viki adı<input class="inp" id="a-site" maxlength="40" value="${esc(a.site)}"></label><label>Günün maddesi (boşsa her gün değişir)<input class="inp" id="a-secme" list="maddel" value="${esc(a.secme||'')}"></label><datalist id="maddel">${maddeler().map(p=>`<option value="${esc(p.ad)}">`).join('')}</datalist><label>Duyuru (ana sayfada görünür)<input class="inp" id="a-duyuru" maxlength="300" value="${esc(a.duyuru||'')}"></label><label>Vikiyi kim okuyabilsin?<select class="inp" id="a-okuma"><option value="herkes">Herkes</option><option value="uye" ${a.okuma==='uye'?'selected':''}>Yalnızca üyeler</option></select></label><label><input type="checkbox" id="a-kayit" ${a.kayit?'checked':''}> Yeni üye kaydı açık</label><label><input type="checkbox" id="a-onay" ${a.onay?'checked':''}> Yeni üyeler yönetici onayı beklesin</label><button class="btn ana">Ayarları kaydet</button></form>`}],
+ okuma:['Okunma',async()=>{const s=await F_.getDocs(K('okumalar')),l=s.docs.map(d=>({ad:PID.get(d.id),n:d.data().n,son:ms(d.data().son)})).filter(x=>x.ad&&var_(x.ad)).sort((a,b)=>b.n-a.n||trsira(a.ad,b.ad));
+   return`<p>Toplam ${sayi(l.reduce((t,x)=>t+x.n,0))} okunma. Aynı cihazdan bir madde günde bir kez sayılır.</p>`+tabloYap(['Sıra','Madde','Okunma','Son okunma'],l.map((x,i)=>`<tr><td>${i+1}</td><td>${bag(x.ad)}</td><td>${sayi(x.n)}</td><td>${tarih(x.son)}</td></tr>`))}],
  yedek:['Yedek',async()=>{let yerel=0;try{if((await indexedDB.databases()).some(d=>d.name==='bbviki'))yerel=(await eskiOku()).sayfalar.length}catch{}
    return`${yerel?`<div class="uyari"><p>Bu tarayıcıda eski yerel vikiden ${yerel} sayfa var.</p><button class="btn ana" data-act="yerelaktar">Firebase’e aktar</button></div>`:''}<h2>Yedek al</h2><p>Güncel yedek sayfaların son hâlini ve resimleri içerir. Tam yedek bütün eski sürümleri de indirir ve Firebase okuma kotasından her sürüm için iki okuma harcar.</p><p class="row"><button class="btn ana" data-act="yedekal">Güncel yedeği indir</button><button class="btn" data-act="yedekal" data-tam="1">Tam yedeği indir</button></p><h2>Yedekten yükle</h2><p>Yedekteki sayfalar vikiye eklenir. Aynı adlı sayfaya yedekteki metin yeni sürüm olarak yazılır, hiçbir şey silinmez. Eski yerel sürümün yedekleri de kullanılabilir.</p><button class="btn" data-act="yedekyukle">Yedek dosyası seç</button>`}]
 };
